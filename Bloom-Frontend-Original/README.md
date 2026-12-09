@@ -1,23 +1,71 @@
-# Bloom Pregnancy Care
+# Matrillo / Bloom frontend
 
-This folder is the frontend for the MongoDB-backed Bloom app. Keep it beside the `Backend-Production` folder in the outer project directory.
+This folder contains the maintained Matrillo interface: plain HTML, CSS and browser JavaScript, plus images and shared UI scripts. It is designed to run beside `Backend-Production`; the Express server serves this folder and sends API requests to relative `/api` URLs.
 
-## First-time setup (Windows)
+The frontend does not use React or a separate build step. No frontend `.env` file is needed for the normal setup.
 
-1. Open the outer `Bloom-Project-Production-Backend` folder in VS Code.
-2. Open a terminal and run:
+## Pages
 
-   ```powershell
-   cd Backend-Production
-   npm install
-   Copy-Item .env.example .env
-   ```
+- `welcome/` — role selection
+- `login/` — registration, sign-in and password reset
+- `Dashboard/` — pregnancy overview and recent records
+- `profile_setting/` — profile, language and reminder settings
+- `Medicine_schedule/` — medicine schedules and in-page reminders
+- `syptoms/` — symptom journal
+- `food_guide/` — patient food-guide entries
+- `contacts/` — trusted-person and clinic contacts
+- `family/` — family sharing and patient-to-family invite flow
+- `doctor/` — doctor sharing, patient summary and private doctor notes
 
-3. Edit `Backend-Production/.env`. Set `MONGO_URI` to your running MongoDB database and replace `JWT_SECRET` with a random secret at least 32 characters long. Keep `CLIENT_ORIGIN=http://127.0.0.1:8000` for this bundled frontend.
-4. Start MongoDB.
-5. Run `npm start` from `Backend-Production`, or double-click `Bloom-Frontend-Original/Start Bloom.bat` from the outer folder.
-6. Open `http://127.0.0.1:8000`. Check `http://127.0.0.1:8000/api/health` for the API status.
+These pages call the Express API under `/api`. The active session is stored in an HTTP-only cookie, so the backend must be running at the same origin for normal local and deployed use.
 
-The launcher now starts the sibling `Backend-Production` MongoDB backend. The older `Backend` folder in this frontend is a legacy JSON-file demo; do not start it if you want data in MongoDB.
+## Folder and file purpose
 
-SMS verification requires Twilio Verify settings. Keep `.env` private. Use sample data until privacy, security and clinical reviews are complete.
+- `index.html` redirects to `welcome/index.html`.
+- `bloom-shared.css` and `bloom-shared.js` contain shared UI/styling behavior.
+- Each feature folder contains that page's HTML, CSS and JavaScript.
+- `Start Bloom.bat` checks the backend setup, starts `Backend-Production`, waits for `/api/health`, and opens the website at port 8000.
+- `Backend/` is a legacy JSON-file demo server. It is not the maintained MongoDB backend.
+
+## Run on Windows
+
+Keep this folder beside `Backend-Production`.
+
+```powershell
+cd "C:\Users\<your-user-name>\Downloads\Bloom Project Files\Backend-Production"
+npm install
+Copy-Item .env.example .env
+```
+
+Edit `Backend-Production\.env` and set:
+
+- `MONGO_URI` — required MongoDB or MongoDB Atlas connection string
+- `JWT_SECRET` — required private random value of at least 32 characters
+- `CLIENT_ORIGIN=http://127.0.0.1:8000` — recommended for local same-origin use
+
+Then start it:
+
+```powershell
+npm start
+```
+
+Open `http://127.0.0.1:8000/`. A health check is available at `http://127.0.0.1:8000/api/health`.
+
+The launcher can perform these checks and open the browser:
+
+```powershell
+cd "..\Bloom-Frontend-Original"
+& ".\Start Bloom.bat"
+```
+
+Alternatively, double-click `Start Bloom.bat` in File Explorer.
+
+Full MongoDB Atlas, Twilio OTP, environment-variable and deployment instructions are in [Backend-Production/README.md](../Backend-Production/README.md).
+
+## Browser behavior and limits
+
+- Medicine reminder checks and browser notifications run while the medicine page or browser tab is open.
+- Reminder audio can be saved to MongoDB after sign-in, subject to the backend's 8 MB limit.
+- Profiles and medicines can include image/photo data URLs. This project does not provide private object storage.
+- The frontend's call links open the device's dialer; the app does not place calls itself.
+- Use sample data until security, privacy and clinical requirements have been reviewed.

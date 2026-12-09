@@ -1,34 +1,34 @@
-# Bloom local Node.js backend
+# Legacy JSON-file demo backend
 
-This beginner project uses Node.js built-in modules. SMS one-time passwords are sent by Twilio Verify when its environment settings are configured.
+This folder contains the original learning/demo server in `server.js`. It uses Node.js built-in modules and stores local JSON runtime files:
 
-## Start the website
+- `auth.json`
+- `data.json`
+- `family-sharing.json`
 
-1. Open the `idealab project` folder in VS Code.
-2. Open **Terminal → New Terminal**.
-3. Run `cd Backend` (on Windows, `cd backend` also works).
-4. Run `npm start` and keep the terminal open.
-5. Open `http://127.0.0.1:8000/` in your browser.
+Those files are local demo data and are listed by the frontend `.gitignore`. This server is **not** the maintained MongoDB application.
 
-Press **Ctrl+C** in the server terminal when you want to stop it.
+Do not run this folder if you want the accounts and records described in the main project documentation. Instead, run:
 
-## What it saves
+```powershell
+cd "..\..\Backend-Production"
+npm install
+Copy-Item .env.example .env
+npm start
+```
 
-The server stores accounts in `auth.json`, and per-account profile, medicines, symptoms, food notes, and contacts in `data.json`. Family and doctor invite relationships are stored in `family-sharing.json`. These local runtime files are created as the app is used; keep them in your project folder to keep your own accounts and records.
+The maintained backend in `Backend-Production`:
 
-## Phone sign-in and password reset
+- connects to MongoDB through `MONGO_URI`
+- starts the Express API
+- serves the HTML/CSS/JavaScript from `Bloom-Frontend-Original`
+- uses Twilio Verify or a local `DEV_OTP_CODE`
+- stores application records in MongoDB
 
-- New accounts need a name, email, mobile number, role, and password. The mobile number must receive an SMS OTP before the account is created.
-- Sign in with either the account email or its verified mobile number, plus the password.
-- If a password is forgotten, request an OTP using the account email or mobile. The code goes only to that account's verified phone number.
-- Accounts created before adding a phone can sign in with email and password, then verify a phone from Profile & Settings.
+See [Backend-Production/README.md](../../Backend-Production/README.md) for complete setup, MongoDB Atlas, Twilio, testing and Render deployment instructions.
 
-For SMS delivery, create a Twilio Verify service. Copy `.env.example` to a new file named `.env` in this `Backend` folder, then fill `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID`. Keep `.env` private; never upload it or paste its values into a chat. Twilio may charge for verification messages. Without those settings the app reports that SMS is not configured; it does not show fake OTPs.
+## Legacy-only behavior
 
-Medicine entries accept up to three daily reminder times, an optional compressed medicine photo, and current tablet stock. Each scheduled time gets its own taken/skip record. The browser page handles the in-page reminder sound; the server does not send background push notifications.
+The files in this folder may contain an older API implementation and Twilio example settings. The root frontend uses relative `/api` paths, and the maintained Express server should remain the server started for local and Render use.
 
-Family and doctor views use different patient-issued one-time codes that expire after 24 hours. They see only the fields enabled in the patient’s sharing choices. The doctor page is a learning demo, not a clinical record.
-
-## Learning-project limits
-
-JSON records are not encrypted. Keep the server on your own computer and use sample details only. SMS settings and OTP delivery do not make this a production-ready patient system. The phone links only open the device’s dialer after a user taps; the site does not call anyone itself. Food guidance is manually entered and is not reviewed by this app.
+If you choose to run the legacy server for isolated experimentation, use sample data only. JSON-file storage does not provide MongoDB persistence or the maintained application's account and security behavior.

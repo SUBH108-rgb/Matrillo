@@ -1,123 +1,267 @@
-# Bloom Pregnancy Care — updated backend package
+# Matrillo / Bloom Pregnancy Care
 
-This package contains the existing HTML/CSS/vanilla-JavaScript Bloom frontend and the reorganized Express + MongoDB backend.
+Matrillo is a pregnancy-care web app with a plain HTML, CSS and JavaScript frontend and a Node.js/Express + MongoDB backend. The maintained application runs both parts from one HTTP server:
 
-## What is included
+- `Backend-Production` contains the Express API and starts the HTTP server.
+- `Bloom-Frontend-Original` contains the pages, styles and browser JavaScript.
+- `src/app.js` serves the frontend from the sibling folder and exposes the `/api` routes.
+- MongoDB stores accounts, profiles, medicines, symptoms, contacts, preferences, sharing links and doctor notes.
 
-- Patient registration, login, logout, password reset and phone OTP verification endpoints.
-- MongoDB models and patient-scoped APIs for pregnancy profile, medicines, symptoms, food guidance and emergency/doctor contacts.
-- Family/doctor invite and permission-based sharing endpoints.
-- Automatic pregnancy-week, trimester and days-remaining calculation when a valid due date is saved.
-- HTTP-only session cookie, JWT session versioning, password hashing, security headers, CORS allow-list and rate limits.
+The app is a learning/portfolio project, not a certified medical system. It does not diagnose conditions or provide clinically approved medication advice.
 
-## Folder layout
+## Main features
+
+The frontend currently provides:
+
+- Welcome, patient sign-in/registration, and password reset
+- Pregnancy dashboard and pregnancy-profile settings
+- Medicine schedules, dose history and stock tracking
+- Symptom journal
+- Pregnancy food notes
+- Emergency/trusted-person and clinic contacts
+- Patient preferences for language and medicine reminders
+- Optional custom reminder audio
+- Family sharing and doctor sharing with patient-created invite codes
+- Doctor account notes
+
+The server supports real persistence for these features. Browser reminders and notifications only operate while a relevant page is open and the browser permits notifications; the server does not send background push or SMS reminders.
+
+## Project folders
+
+The project is intended to keep these folders as siblings:
 
 ```text
-Bloom-Project-Production-Backend/
-├── START-HERE.txt
+Bloom Project Files/
 ├── Backend-Production/
 │   ├── server.js
 │   ├── package.json
 │   ├── .env.example
-│   ├── scripts/
+│   ├── .gitignore
 │   └── src/
-│       ├── config/
+│       ├── app.js
+│       ├── config/db.js
 │       ├── controllers/
 │       ├── middleware/
 │       ├── models/
 │       ├── routes/
 │       ├── services/
 │       └── utils/
-└── Bloom-Frontend-Original/
-    └── existing HTML/CSS/JS pages
+├── Bloom-Frontend-Original/
+│   ├── index.html
+│   ├── welcome/
+│   ├── login/
+│   ├── Dashboard/
+│   ├── profile_setting/
+│   ├── Medicine_schedule/
+│   ├── syptoms/
+│   ├── food_guide/
+│   ├── contacts/
+│   ├── family/
+│   ├── doctor/
+│   ├── bloom-shared.css
+│   └── bloom-shared.js
+└── render.yaml
 ```
 
-## What the backend files do
+Important backend files:
 
-- `server.js` checks the required settings, connects to MongoDB and starts the web server.
-- `src/app.js` adds security and request middleware, then mounts each API route group.
-- `src/routes/` lists the HTTP method and URL for each API; comments above the routes explain the action.
-- `src/controllers/` validates requests and reads or updates the matching MongoDB records.
-- `src/models/` defines the MongoDB collections and the fields stored in each record.
-- `src/services/` contains shared work such as phone OTP delivery, login sessions and approved data sharing.
-- `src/middleware/` checks sign-in, account roles and API errors before or after a request.
-- `src/config/db.js` opens the MongoDB connection used by every API request.
-- `package.json` declares the packages and commands. JSON files cannot contain code comments, so this section explains those entries.
-- `.env.example` lists settings to copy into a private `.env`; `.gitignore` keeps that private file out of source control.
+- `server.js` loads `.env`, validates `JWT_SECRET`, connects to MongoDB, then starts the server.
+- `src/app.js` adds Helmet security headers, CORS, cookies and JSON parsing; mounts API routes; and serves the sibling frontend.
+- `src/routes/` defines each API endpoint.
+- `src/controllers/` validates requests and reads or changes MongoDB records.
+- `src/models/` defines Mongoose collections.
+- `src/services/otp.service.js` sends and checks OTP codes through Twilio Verify or a local test code.
+- `src/services/session.service.js` creates and clears the HTTP-only session cookie.
+- `src/middleware/auth.middleware.js` validates the session and account role.
+- `src/config/db.js` makes the MongoDB connection.
 
-Every route file shows its API path and purpose above each endpoint. Model files explain how their stored fields are used.
+## Local setup on Windows PowerShell
 
-## Setup in VS Code (Windows)
+Use Node.js 20 or newer.
 
-1. Extract the ZIP. Keep both `Backend-Production` and `Bloom-Frontend-Original` as sibling folders.
-2. Open the outer `Bloom-Project-Production-Backend` folder in VS Code.
-3. Open **Terminal → New Terminal**.
-4. Run:
+1. Open PowerShell and move to the project root.
 
    ```powershell
-   cd Backend-Production
+   cd "C:\Users\<your-user-name>\Downloads\Bloom Project Files"
+   ```
+
+2. Keep `Backend-Production` and `Bloom-Frontend-Original` beside each other.
+
+3. Install backend packages:
+
+   ```powershell
+   cd .\Backend-Production
    npm install
+   ```
+
+4. Create the local settings file:
+
+   ```powershell
    Copy-Item .env.example .env
    ```
 
-5. Open `Backend-Production/.env` and set:
-   - `MONGO_URI` to your local MongoDB URL or secured MongoDB Atlas connection string.
-   - `JWT_SECRET` to a long random secret (at least 32 characters).
-   - `CLIENT_ORIGIN` to `http://127.0.0.1:8000` for the bundled same-origin frontend.
-   - Twilio Verify values only if you want real SMS OTP delivery.
+5. Open `.env` and set at least `MONGO_URI` and `JWT_SECRET`. Do not commit `.env`.
 
-6. Make sure MongoDB is running, then start the app:
+6. Start the server:
 
    ```powershell
-   npm run dev
+   npm start
    ```
 
-7. Open `http://127.0.0.1:8000` in your browser. Health check: `http://127.0.0.1:8000/api/health`.
+7. Open `http://127.0.0.1:8000/welcome/index.html`.
 
-## Deploy on Render
-
-The project root includes `render.yaml` for a single Render web service. Push the complete project folder to a GitHub repository, then in Render choose **New → Blueprint** and connect that repository. Render will build and start the backend while serving the sibling frontend folder.
-
-Set `MONGO_URI` in the Render service environment to a MongoDB Atlas connection string. The Blueprint generates `JWT_SECRET`; keep it private. Render supplies `RENDER_EXTERNAL_URL`, which the API uses as an allowed browser origin. If a custom domain is added later, add it to `CLIENT_ORIGIN`.
-
-The free Render service may sleep when idle and can take about a minute to wake. MongoDB Atlas must allow connections from the deployed service; see the Atlas IP access list settings. Do not use a demo deployment for real patient data.
-
-## Environment variables
-
-See `.env.example`. Never share your real `.env` file or put credentials in frontend JavaScript. Do not commit `.env`.
-
-## Important behavior and limitations
-
-- The supplied frontend is still plain HTML/CSS/JavaScript; it has not been converted to React.
-- OTP delivery requires a configured Twilio Verify service. Without it, OTP endpoints return a configuration error; no fake OTP is generated.
-- For local testing only, set `DEV_OTP_CODE=123456` in `.env` to bypass Twilio and exercise signup/database saves. This setting is ignored when `NODE_ENV=production`. Leave it blank when testing real Twilio SMS.
-- Pregnancy week is recalculated from the due date on profile reads. If no valid due date is supplied, the manually entered pregnancy week is returned.
-- Medicine schedule data and dose logging are stored by the API. This package does **not** provide guaranteed server-side push/SMS reminders while a browser is closed. Browser notifications depend on the frontend, browser permission and the device being available.
-- Language selection and reminder display settings are saved per account in MongoDB. The selected reminder audio (up to 8 MB) is stored in MongoDB and loaded after sign-in. Browser notification permission and the one-time-per-device reminder alert marker remain browser-controlled.
-- Private doctor account notes are stored in MongoDB and are visible only to the signed-in doctor account that created them. They are prototype notes, not part of a patient medical record.
-- Family and doctor access is controlled by the patient's one-time invite code and sharing preferences. A doctor must sign in with a doctor-role account and redeem a valid doctor invite code before seeing patient details.
-- Profile and medicine photos currently use data URLs for compatibility with the supplied demo. Before real deployment, move files to private object storage.
-- This is a development/portfolio foundation, not a certified medical product. Do not enter real patient data until security, privacy, legal, clinical, backup and deployment reviews are complete. It does not diagnose conditions or recommend medication changes.
-
-## Useful commands
+For automatic backend restarts during development:
 
 ```powershell
 npm run dev
-npm start
 ```
 
+You can also double-click `Bloom-Frontend-Original\Start Bloom.bat` after setup. It checks for `.env`, dependencies and the API, starts the backend, and opens the website.
 
-## Medicine API and verification
+## Environment variables
 
-Medicine records are patient-scoped in MongoDB. The routes support:
+Copy `.env.example` to `.env`. Values marked **required** are needed for the documented path to start.
 
-- `GET /api/medicines` and `POST /api/medicines`
-- `PUT /api/medicines/:id` to edit details and current stock
-- `PATCH /api/medicines/:id` to record one dose by date, action and reminder time
-- `DELETE /api/medicines/:id`
+| Variable | Required? | Purpose |
+|---|---|---|
+| `MONGO_URI` | **Required** | MongoDB connection string used for every application record. |
+| `JWT_SECRET` | **Required** | Private random signing key of at least 32 characters. |
+| `NODE_ENV` | Optional | Use `development` locally; use `production` on HTTPS hosting. |
+| `PORT` | Optional | HTTP port. Local default: `8000`. |
+| `JWT_EXPIRES_IN` | Optional | Session JWT lifetime. Default: `1d`. |
+| `COOKIE_SECURE` | Optional | Set `true` only for HTTPS. The session cookie also becomes secure automatically in production. |
+| `CLIENT_ORIGIN` | Optional locally | Comma-separated browser origins allowed by CORS. Local same-origin value: `http://127.0.0.1:8000`. |
+| `APP_TIME_ZONE` | Optional | Time-zone name used for date calculations and sharing values. Code default: `Asia/Kolkata`. |
+| `TWILIO_ACCOUNT_SID` | For real SMS OTP | Twilio Account SID. Secret. |
+| `TWILIO_AUTH_TOKEN` | For real SMS OTP | Twilio authentication token. Secret. |
+| `TWILIO_VERIFY_SERVICE_SID` | For real SMS OTP | Twilio Verify Service SID, usually beginning with `VA`. Not your phone number or Account SID. |
+| `DEV_OTP_CODE` | Optional local testing only | Fixed 4–10 digit code. Ignored when `NODE_ENV=production`. |
 
-Taken doses decrement stock and append to dose history; repeated identical submissions are idempotent, while conflicting duplicate entries return HTTP 409. The dashboard and schedule reload the API result so a page refresh reads persisted data. Use **Test reminder** on the Medicine Schedule page to preview the alert, sound and browser notification (when permission is granted). Reminders only run while that page is open.
+Never put real secrets in a README, frontend JavaScript, HTML, `render.yaml`, or source control. Render and local `.env` files should hold private values.
 
-Account preferences use `GET/PUT /api/preferences`; reminder audio uses `GET/PUT/DELETE /api/preferences/reminder-sound`; doctor notes use `GET/POST /api/doctor/notes`.
+## MongoDB Atlas setup
 
-To verify against a real database, set a private `.env`, start MongoDB and run `npm start`; then check `/api/health` and sign in before adding/editing/deleting a test medicine.
+For an online or Render-backed database:
+
+1. Create a MongoDB Atlas account and create a free or existing cluster.
+2. In **Database Access**, create a database user with a strong unique password and the least database access appropriate for the app.
+3. In **Network Access**, add `0.0.0.0/0` only if you intentionally accept connections from all networks. For Render, Atlas can instead use an allow-list with Render's network address if your Atlas plan and network setup support it.
+4. In Atlas, choose **Connect → Drivers**, select Node.js, and copy the connection string.
+5. Replace the placeholder username and password in the string. Use URL-encoding if the password contains reserved characters.
+6. Set `MONGO_URI` to the complete string, for example `mongodb+srv://DATABASE_USER:DATABASE_PASSWORD@cluster-name.example.mongodb.net/bloom_pregnancy_care`.
+7. Keep the password and full connection string private.
+
+For a local database, MongoDB Community Server can be used with a URI similar to:
+
+```text
+mongodb://127.0.0.1:27017/bloom_pregnancy_care
+```
+
+The server refuses to start unless `MONGO_URI` is set and MongoDB accepts the connection.
+
+## Twilio Verify setup
+
+Real signup, phone update and password-reset OTPs use Twilio Verify.
+
+1. Create or sign in to a Twilio account.
+2. Open **Verify** and create a **Verify Service**.
+3. Copy the Verify Service SID, which starts with `VA`, into `TWILIO_VERIFY_SERVICE_SID`.
+4. Copy the Twilio Account SID and Auth Token from the account console.
+5. Set all three values in `.env`:
+
+   ```dotenv
+   TWILIO_ACCOUNT_SID=your_account_sid
+   TWILIO_AUTH_TOKEN=your_auth_token
+   TWILIO_VERIFY_SERVICE_SID=VA_your_verify_service_sid
+   ```
+
+`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_VERIFY_SERVICE_SID` are all required for real SMS. The Auth Token is secret. Twilio can charge for verification messages and trial-account restrictions may limit recipient numbers.
+
+Phone values are normalized by the server. Indian 10-digit numbers are stored with `+91`; other numbers must use international `+` format.
+
+For local development only, omit Twilio and set a fixed code, for example:
+
+```dotenv
+NODE_ENV=development
+DEV_OTP_CODE=123456
+```
+
+This code is returned to the local signup response and is accepted for the matching OTP flow. It is ignored in production.
+
+## Testing the website
+
+1. Start the server.
+2. Open `http://127.0.0.1:8000/`.
+3. The root page redirects to the welcome page.
+4. Choose a role and register or sign in.
+5. Use sample, non-sensitive details.
+6. For a patient account, open the dashboard and test profile, medicine, symptom, contact and preference saves.
+7. For family/doctor sharing, create separate accounts with the appropriate roles and use the family page to create/redeem an invite code.
+8. Check MongoDB Atlas or local MongoDB to confirm data appears after an API operation.
+
+Health check:
+
+```powershell
+Invoke-RestMethod "http://127.0.0.1:8000/api/health"
+```
+
+Expected JSON shape:
+
+```json
+{
+  "status": "ok",
+  "service": "Bloom API"
+}
+```
+
+In a browser, open `http://127.0.0.1:8000/api/health` and confirm that the page returns that JSON.
+
+## Free Render deployment
+
+The existing `render.yaml` creates one free Node.js web service named `bloom-pregnancy-care` from the project root.
+
+1. Put the complete project—including `render.yaml`, `Backend-Production` and `Bloom-Frontend-Original`—in a GitHub repository.
+2. Create a MongoDB Atlas database and obtain its private connection string.
+3. In Render, choose **New → Blueprint** and connect the repository.
+4. Render reads `render.yaml` and uses:
+   - Build: `cd Backend-Production && npm install`
+   - Start: `cd Backend-Production && npm start`
+   - Node runtime
+   - Free plan
+5. When Render asks for `MONGO_URI`, enter the Atlas connection string. Do not reuse a local-only URI.
+6. `JWT_SECRET` is generated by the Blueprint. `NODE_ENV=production` and `COOKIE_SECURE=true` are already set.
+7. Deploy and open the generated `*.onrender.com` URL.
+8. Test `/api/health` on that URL, for example `https://<your-service>.onrender.com/api/health`.
+
+Render provides `RENDER_EXTERNAL_URL` automatically and `src/app.js` allows that origin. Add custom domain origins to `CLIENT_ORIGIN` only if you add a custom domain. Optional Twilio settings must be entered as private Render environment variables if real OTP delivery is needed.
+
+Free Render services may sleep after inactivity and can take time to wake. The first request may therefore be slow. Re-deploying or changing environment variables recreates service state, but MongoDB remains external in Atlas.
+
+## Common errors
+
+| Problem | Fix |
+|---|---|
+| `JWT_SECRET must be set...` | Add a private random value of at least 32 characters to local `.env` or Render environment variables. |
+| `MONGO_URI is missing in .env` | Copy `.env.example`, set `MONGO_URI`, and start from `Backend-Production`. |
+| MongoDB selection timeout or connection refused | Confirm MongoDB is running locally, or that the Atlas URI, username, password and database name are correct. Check Atlas network access. |
+| Authentication or MongoDB Atlas says password is invalid | Recreate or verify the Atlas database user and replace the URL-encoded password in `MONGO_URI`. |
+| `SMS OTP is not configured` | Set all three Twilio values, or use `DEV_OTP_CODE` for local development only. |
+| Twilio refuses or does not deliver an OTP | Confirm the Verify Service SID begins with `VA`, check Account SID/Auth Token and account limits, and use an SMS-enabled test number. |
+| `Origin is not allowed by CORS` | For local use set `CLIENT_ORIGIN=http://127.0.0.1:8000`; for a deployed custom domain add that exact origin. The server also allows `RENDER_EXTERNAL_URL`. |
+| Port 8000 is in use | Stop the other process or set `PORT` to another valid port. The included launcher currently expects port 8000. |
+| Frontend opens but API calls fail | Start `Backend-Production/server.js`; do not start the legacy `Bloom-Frontend-Original/Backend/server.js` for MongoDB data. |
+| `.env` or data is missing after moving the project | Keep both sibling folders together and copy `.env.example` inside `Backend-Production` to `.env`. |
+| Render build cannot find frontend | Keep `Bloom-Frontend-Original` beside `Backend-Production` and deploy the repository containing both folders. |
+| Render build/deploy success but database errors remain | Add the correct Atlas URI to Render and allow Render or the internet to reach the Atlas cluster. |
+
+## API route groups
+
+- `GET /api/health` — unauthenticated health check
+- `/api/auth` — registration, login, logout, password reset and phone OTP
+- `/api/profile` — patient pregnancy profile
+- `/api/medicines` — patient medicine schedules and dose history
+- `/api/symptoms` — patient symptom entries
+- `/api/food-guidance` — patient food-guide entries
+- `/api/contacts` — patient emergency/trusted-person and clinic contacts
+- `/api/preferences` — account language, reminder settings and reminder audio
+- `/api/family/*` and `/api/doctor/*` — invite, sharing and private doctor-note flows

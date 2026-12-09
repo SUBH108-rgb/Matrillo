@@ -1,0 +1,10 @@
+# Local account and pregnancy data
+Backend/auth.json
+Backend/data.json
+Backend/family-sharing.json
+Backend/.env
+
+# Local machine files
+node_modules/
+.DS_Store
+Thumbs.db

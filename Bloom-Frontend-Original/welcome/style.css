@@ -1,0 +1,47 @@
+:root{--green:#315c4d;--ink:#263b35;--muted:#748078;--page:#f7f6f1;--line:#e7e9e2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif}
+a{color:inherit}
+.page{max-width:1160px;margin:auto;padding:24px clamp(16px,4vw,48px) 28px}
+.topbar,.brand,.section-title{display:flex;align-items:center}
+.topbar,.section-title{justify-content:space-between;gap:18px}
+.topbar{margin-bottom:33px}
+.brand{gap:8px;color:var(--green);text-decoration:none;font-size:21px;font-weight:700}
+.brand span{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:var(--green);color:white}
+.preview-label{padding:6px 10px;border-radius:9px;background:#eaf1eb;color:var(--green);font-size:9px;font-weight:700;letter-spacing:.8px}
+.hero{position:relative;display:grid;grid-template-columns:1.2fr .8fr;min-height:335px;overflow:hidden;border-radius:23px;background:#e8f0e9}
+.hero-copy{z-index:1;padding:42px clamp(23px,5vw,60px)}
+.eyebrow{margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px}
+h1{margin:0;color:var(--ink);font-size:clamp(33px,5vw,53px);line-height:1.08;letter-spacing:-2px}
+h1 em{color:var(--green);font-family:Georgia,serif;font-weight:400}
+.hero-text{max-width:470px;margin:15px 0 20px;color:#637168;font-size:14px}
+.primary-link{display:inline-flex;align-items:center;gap:19px;padding:12px 16px;border-radius:11px;background:var(--green);color:white;text-decoration:none;font-size:12px;font-weight:700}
+.primary-link span{font-size:17px}
+.small-note{margin:10px 0 0;color:#89948d;font-size:10px}
+.hero-art{position:relative;min-height:300px}
+.sun{position:absolute;top:39px;right:84px;width:138px;height:138px;border-radius:50%;background:#f2dabe}
+.plant{position:absolute;right:95px;bottom:18px;font-size:125px;filter:drop-shadow(0 8px 8px #315c4d18)}
+.heart{position:absolute;top:92px;right:53px;display:grid;place-items:center;width:45px;height:45px;border-radius:50%;background:#fff9;color:#a35c4b;font-size:28px}
+.art-caption{position:absolute;right:25px;bottom:29px;padding:9px 12px;border-radius:10px;background:#ffffffd9;color:var(--green);font-family:Georgia,serif;font-size:12px}
+.roles{margin-top:35px}
+.section-title{align-items:end;margin-bottom:15px}
+.section-title h2{margin:0;font-size:21px}
+.section-title>p{margin:0;color:var(--muted);font-size:11px;text-align:right}
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.role-card{display:grid;align-content:start;min-height:190px;padding:18px;border:1px solid var(--line);border-radius:16px;background:white;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.role-card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #263b3510}
+.role-card.patient{background:#fff}
+.role-card.family{background:#fffaf6}
+.role-card.doctor{background:#faf9fd}
+.role-icon{display:grid;place-items:center;width:39px;height:39px;margin-bottom:12px;border-radius:12px;background:#eaf1eb;color:var(--green);font-size:20px}
+.family .role-icon{background:#f8e9e1}.doctor .role-icon{background:#eeebf7}
+.role-title{font-size:15px;font-weight:700}
+.role-text{margin-top:4px;color:var(--muted);font-size:11px}
+.role-link{margin-top:14px;color:var(--green);font-size:11px;font-weight:700}
+.footer{display:flex;justify-content:space-between;gap:15px;margin-top:25px;padding-top:14px;border-top:1px solid var(--line)}
+.footer span{color:var(--green);font-size:12px;font-weight:700}
+.footer p{margin:0;color:var(--muted);font-size:10px;text-align:right}
+@media(max-width:700px){.page{padding:16px 13px 24px}.topbar{margin-bottom:22px}.hero{grid-template-columns:1fr;min-height:0}.hero-copy{padding:27px 21px 15px}.hero-art{min-height:165px}.sun{top:3px;right:35%;width:112px;height:112px}.plant{right:39%;bottom:-4px;font-size:93px}.heart{top:29px;right:27%}.art-caption{right:12px;bottom:15px}.roles{margin-top:25px}.section-title{align-items:flex-start;flex-direction:column}.section-title>p{text-align:left}.role-grid{grid-template-columns:1fr}.role-card{min-height:0}.footer{flex-direction:column}.footer p{text-align:left}}
+
+/* Keep the site clear of popup toast messages. */
+.toast,.toast.show{display:none!important}

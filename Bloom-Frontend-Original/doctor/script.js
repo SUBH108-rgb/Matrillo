@@ -1,0 +1,245 @@
+// Patient ne invite code se jo details share ki hain, unhe doctor view mein dikhate hain.
+const connectCard = document.querySelector("#doctorConnectCard");
+const connectForm = document.querySelector("#doctorConnectForm");
+const connectMessage = document.querySelector("#doctorConnectMessage");
+const patientCard = document.querySelector("#doctorPatientCard");
+const dashboardGrid = document.querySelector("#doctorDashboardGrid");
+const medicineBox = document.querySelector("#medicineList");
+const symptomBox = document.querySelector("#symptomList");
+const clinicBox = document.querySelector("#clinicInfo");
+const clinicCall = document.querySelector("#clinicCall");
+
+document.querySelector("#roleLogout").addEventListener("click", async function () {
+  await fetch("/api/auth/logout", { method: "POST" });
+  window.location.href = "../login/index.html";
+});
+
+function showConnectMessage(message) {
+  connectMessage.textContent = message;
+}
+
+function addEmptyMessage(box, message) {
+  box.innerHTML = "";
+  const text = document.createElement("p");
+  text.className = "empty";
+  text.textContent = message;
+  box.append(text);
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleString([], {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+  });
+}
+
+function formatDoseDate(value) {
+  if (!value) return "Date not recorded";
+  return new Date(value + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC" });
+}
+
+async function requestJson(url, options) {
+  const response = await fetch(url, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Request poori nahi hui.");
+  return result;
+}
+
+function showProfile(shared) {
+  const name = shared.patientName || "Patient";
+  document.querySelector(".patient-avatar").textContent = name.charAt(0).toUpperCase();
+  document.querySelector(".patient-details h2").textContent = name;
+  document.querySelector(".patient-details p:last-child").textContent =
+    shared.pregnancyWeek ? "Pregnancy week " + shared.pregnancyWeek : "Pregnancy week share nahi ki gayi.";
+}
+
+function showMedicines(summary) {
+  medicineBox.innerHTML = "";
+  if (!summary) {
+    addEmptyMessage(medicineBox, "Patient ne medicine details share nahi ki hain.");
+    return;
+  }
+
+  const summaryRow = document.createElement("p");
+  summaryRow.className = "small-note";
+  summaryRow.textContent = summary.count + " medicine(s); " + summary.takenToday + " of " + summary.dosesToday + " doses marked taken today.";
+  medicineBox.append(summaryRow);
+
+  const statusLabels = { taken: "Taken", skip: "Skipped", pending: "Pending" };
+  (summary.items || []).forEach(function (medicine) {
+    const row = document.createElement("div");
+    row.className = "medicine-row medicine-detail-row";
+    const icon = document.createElement("span");
+    icon.className = "row-icon";
+    icon.textContent = "💊";
+    const info = document.createElement("div");
+    info.className = "row-main";
+    const title = document.createElement("strong");
+    title.textContent = medicine.name + (medicine.dose ? " (" + medicine.dose + ")" : "");
+    info.append(title);
+
+    (medicine.doses || []).forEach(function (dose) {
+      const detail = document.createElement("small");
+      detail.textContent = "Today " + dose.time + " — " + (statusLabels[dose.status] || "Pending");
+      info.append(detail);
+    });
+
+    if (!medicine.doses || !medicine.doses.length) {
+      const detail = document.createElement("small");
+      detail.textContent = "No reminder time set";
+      info.append(detail);
+    }
+
+    (medicine.history || []).forEach(function (dose) {
+      const detail = document.createElement("small");
+      detail.textContent = formatDoseDate(dose.date) + " · " + dose.time + " — " + (dose.status === "taken" ? "Taken" : "Skipped");
+      info.append(detail);
+    });
+
+    row.append(icon, info);
+    medicineBox.append(row);
+  });
+
+  const note = document.createElement("p");
+  note.className = "small-note";
+  note.textContent = "History shows doses explicitly marked Taken or Skip. Unrecorded doses cannot be confirmed as missed.";
+  medicineBox.append(note);
+}
+
+function showSymptoms(symptoms) {
+  symptomBox.innerHTML = "";
+  if (!symptoms) {
+    addEmptyMessage(symptomBox, "Patient ne symptom details share nahi ki hain.");
+    return;
+  }
+  if (!symptoms.length) {
+    addEmptyMessage(symptomBox, "Patient ne abhi symptom entries add nahi ki hain.");
+    return;
+  }
+
+  symptoms.slice(0, 4).forEach(function (entry) {
+    const row = document.createElement("div");
+    row.className = "symptom-row";
+    const icon = document.createElement("span");
+    icon.className = "row-icon";
+    icon.textContent = "♡";
+    const info = document.createElement("div");
+    info.className = "row-main";
+    const name = document.createElement("strong");
+    name.textContent = entry.name;
+    const detail = document.createElement("small");
+    detail.textContent = entry.intensity || "Intensity not recorded";
+    const date = document.createElement("small");
+    date.textContent = formatDate(entry.started_at);
+    info.append(name, detail);
+    row.append(icon, info, date);
+    symptomBox.append(row);
+  });
+}
+
+function showClinic(doctor) {
+  clinicBox.innerHTML = "";
+  if (!doctor) {
+    clinicBox.textContent = "Patient ne doctor contact share nahi kiya hai.";
+    clinicBox.className = "empty";
+    clinicCall.href = "#";
+    clinicCall.setAttribute("aria-disabled", "true");
+    return;
+  }
+
+  clinicBox.className = "contact-line";
+  const info = document.createElement("div");
+  info.className = "row-main";
+  const name = document.createElement("strong");
+  name.textContent = doctor.name;
+  const detail = document.createElement("small");
+  detail.textContent = doctor.relationship || "Doctor / clinic";
+  info.append(name, detail);
+  clinicBox.append(info);
+  clinicCall.href = "tel:" + doctor.phone.replace(/[^\d+]/g, "");
+  clinicCall.removeAttribute("aria-disabled");
+}
+
+function showSharedDetails(shared) {
+  connectCard.hidden = true;
+  patientCard.hidden = false;
+  dashboardGrid.hidden = false;
+  showProfile(shared);
+  showMedicines(shared.medicines);
+  showSymptoms(shared.symptoms);
+  showClinic(shared.doctor);
+}
+
+async function loadDoctorView() {
+  try {
+    const shared = await requestJson("/api/doctor/shared");
+    showSharedDetails(shared);
+  } catch {
+    connectCard.hidden = false;
+    patientCard.hidden = true;
+    dashboardGrid.hidden = true;
+  }
+}
+
+connectForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
+  showConnectMessage("Connecting...");
+  const code = document.querySelector("#doctorInviteCode").value.trim().toUpperCase();
+  if (code.length !== 16) {
+    showConnectMessage("Poora 16-character doctor invite code copy karke paste karein.");
+    return;
+  }
+
+  try {
+    await requestJson("/api/doctor/connect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code })
+    });
+    document.querySelector("#doctorInviteCode").value = "";
+    showConnectMessage("");
+    await loadDoctorView();
+  } catch (error) {
+    showConnectMessage(error.message);
+  }
+});
+
+const noteInput = document.querySelector("#doctorNote");
+const savedNote = document.querySelector("#savedDoctorNote");
+async function loadDoctorNote() {
+  try {
+    const result = await requestJson("/api/doctor/notes");
+    if (result.note) {
+      savedNote.textContent = "Saved note: " + result.note.text;
+      return;
+    }
+    const account = await requestJson("/api/auth/me");
+    const userId = account.user && account.user.id;
+    const oldNote = userId ? localStorage.getItem("bloom-doctor-demo-note-" + userId) : null;
+    if (oldNote) {
+      const migrated = await requestJson("/api/doctor/notes", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note: oldNote })
+      });
+      localStorage.removeItem("bloom-doctor-demo-note-" + userId);
+      savedNote.textContent = "Saved note: " + migrated.note.text;
+    }
+  } catch (error) { savedNote.textContent = error.message; }
+}
+
+document.querySelector("#doctorNoteForm").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const note = noteInput.value.trim();
+  if (!note) return;
+  try {
+    const result = await requestJson("/api/doctor/notes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note: note })
+    });
+    savedNote.textContent = "Saved note: " + result.note.text;
+    noteInput.value = "";
+  } catch (error) { savedNote.textContent = error.message; }
+});
+
+loadDoctorView();
+loadDoctorNote();

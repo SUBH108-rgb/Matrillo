@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5efff">
+  <title>Matrillo | Pregnancy care</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="../Dashboard/index.html"><span class="brand-mark">✿</span><span>Matrillo<span class="brand-dot">.</span></span></a>
+      <p class="nav-caption" data-i18n="menu">MENU</p>
+      <nav class="side-nav">
+        <a class="nav-link active" href="../Dashboard/index.html"><span class="nav-icon">⌂</span><span data-i18n="dashboard">Dashboard</span></a>
+        <a class="nav-link" href="../Medicine_schedule/index.html"><span class="nav-icon">◷</span><span data-i18n="medicines">Medicine schedule</span></a>
+        <a class="nav-link" href="../syptoms/index.html"><span class="nav-icon">♡</span><span data-i18n="symptoms">Symptom journal</span></a>
+        <a class="nav-link" href="../food_guide/index.html"><span class="nav-icon">♧</span><span data-i18n="food">Food guide</span></a>
+        <a class="nav-link" href="../family/index.html"><span class="nav-icon">✚</span><span data-i18n="doctor">Doctor sharing</span></a>
+        <a class="nav-link" href="../family/index.html"><span class="nav-icon">♧</span><span data-i18n="family">Family sharing</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><span class="tip-icon">☼</span><strong data-i18n="smallSteps">Small steps,</strong><span data-i18n="bigLove">big love.</span><p data-i18n="tipText">You are doing better than you think.</p></div>
+        <a class="nav-link" href="../profile_setting/index.html"><span class="nav-icon">⚙</span><span data-i18n="settings">Settings</span></a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">✿</span><strong>Matrillo<span class="brand-dot">.</span></strong></div>
+        <div class="topbar-spacer"></div>
+        <div class="language-toggle" role="group" aria-label="Choose language"><button class="language-option" id="languageEnglish" type="button" data-language="en" aria-pressed="false">EN</button><button class="language-option" id="languageHindi" type="button" data-language="hi" aria-pressed="false">हिंदी</button></div>
+        <button class="icon-button notification-button" type="button" aria-label="Notifications">♧<i></i></button>
+        <button class="user-chip" id="profileButton" type="button" aria-label="Open profile and settings" title="Profile and settings">
+          <span class="avatar"><span id="dashboardAvatarLetter">A</span><img class="avatar-photo hidden" id="dashboardAvatarPhoto" alt="Profile photo"></span>
+          <span class="user-name" id="dashboardName">Loading...</span><span class="chevron">⌄</span>
+        </button>
+      </header>
+
+      <section class="welcome-row">
+        <div><p class="eyebrow" id="todayDateLabel">TODAY</p>
+          <h1><span id="dayGreeting">Good morning</span>, <span id="dashboardGreeting">Loading...</span> <span class="wave">✦</span></h1>
+          <p class="welcome-subtitle" data-i18n="welcomeSub">Your little journey, one beautiful day at a time.</p>
+        </div>
+        <button class="today-pill" id="todayButton" type="button">Today</button>
+      </section>
+
+      <section class="journey-card">
+        <div class="journey-copy">
+          <span class="journey-kicker" data-i18n="journey">YOUR PREGNANCY JOURNEY</span>
+          <h2 data-i18n="everyWeek">Every week brings something wonderful.</h2>
+          <p data-i18n="journeySub">Keep track of your progress and enjoy each little milestone.</p>
+          <div class="week-number">—</div>
+          <div class="progress-track"><span class="progress"><span></span></span></div>
+          <p class="pregnancy-note" data-i18n="profilePrompt">Add your pregnancy details in your profile.</p>
+        </div>
+        <div class="journey-art"><img class="journey-photo" src="pregnant-mother.jpg" alt="A pregnant woman gently holding her baby bump"><span class="sparkle sparkle-one">✦</span><span class="sparkle sparkle-two">✧</span><span class="art-caption">made with love</span></div>
+      </section>
+
+      <div class="content-grid">
+        <div class="primary-column">
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow" data-i18n="dailyCare">DAILY CARE</p><h2 data-i18n="todaysMeds">Today's medicines</h2></div><a class="inline-link" href="../Medicine_schedule/index.html" data-i18n="viewSchedule">View schedule ↗</a></div>
+            <div class="medicine-list">
+              <div class="empty-state" data-i18n="loadingMeds">Loading your medicine schedule…</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow" data-i18n="listenToBody">LISTEN TO YOUR BODY</p><h2 data-i18n="recentSymptoms">Recent symptoms</h2></div><a class="inline-link" href="../syptoms/index.html" data-i18n="viewHistory">View history ↗</a></div>
+            <div class="symptom-row" id="latestSymptom"><span class="symptom-icon">♡</span><div class="symptom-info"><h3>No symptoms logged yet</h3><p>Your symptom notes will appear here.</p></div><time></time></div>
+            <button class="primary-button full-button" id="openSymptom" type="button"><span>＋</span><span data-i18n="logSymptom">Log a symptom</span></button>
+          </section>
+        </div>
+
+        <aside class="secondary-column">
+          <section class="panel baby-panel"><div class="panel-heading"><div><p class="eyebrow" data-i18n="littleReminder">A LITTLE REMINDER</p><h2 data-i18n="nourishYou">Nourish yourself</h2></div><span class="round-icon">✿</span></div><div class="food-illustration" aria-hidden="true">🥑</div><p data-i18n="foodMessage">A colourful variety of foods can help support your changing needs. Ask your care team what is right for you.</p><span class="info-tag" data-i18n="generalInfo">General information</span><a class="inline-link block-link" href="../food_guide/index.html" data-i18n="exploreFood">Explore food guide ↗</a></section>
+          <section class="panel mother-photo-panel"><div class="panel-heading"><div><p class="eyebrow">A MOMENT OF LOVE</p><h2>Every cuddle is precious</h2></div><span class="round-icon">♡</span></div><img class="mother-baby-photo" src="mother-and-baby.jpg" alt="A mother lovingly holding her baby"><p class="photo-caption">A little love, a lifetime of memories. 💜</p></section>
+          <section class="panel care-panel"><div class="panel-heading"><div><p class="eyebrow" data-i18n="yourSupport">YOUR SUPPORT</p><h2 data-i18n="careTeam">Your care team</h2></div><a class="inline-link" href="../contacts/index.html" data-i18n="manage">Manage</a></div><div id="dashboardContacts"><div class="doctor"><span class="doctor-icon">✚</span><div><h3>No contacts added</h3><p>Add a doctor, clinic, or trusted person in Contacts.</p></div></div></div><p class="small-note" data-i18n="emergencyNote">For emergencies, contact local emergency services.</p></section>
+          <section class="panel check-in"><p class="eyebrow" data-i18n="dailyCheckin">DAILY CHECK-IN</p><h2 data-i18n="howFeeling">How are you feeling today?</h2><p data-i18n="checkinSub">Take a moment for yourself.</p><div class="feeling-options"><button type="button" data-message="Check-in saved on this device.">☺ <span data-i18n="good">Good</span></button><button type="button" id="openSymptomAgain">♡ <span data-i18n="needLog">Need to log</span></button></div></section>
+        </aside>
+      </div>
+      <footer class="footer-note" data-i18n="disclaimer">Matrillo helps you keep track of your journey. It does not replace advice from your doctor or midwife.</footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Main navigation">
+    <a class="selected" href="../Dashboard/index.html"><b>⌂</b><span data-i18n="home">Home</span></a>
+    <a href="../Medicine_schedule/index.html"><b>◷</b><span data-i18n="medsShort">Meds</span></a>
+    <a href="../syptoms/index.html"><b>♡</b><span data-i18n="symptomsShort">Symptoms</span></a>
+    <a href="../food_guide/index.html"><b>♧</b><span data-i18n="foodShort">Food</span></a>
+    <a href="../contacts/index.html"><b>✚</b><span data-i18n="contactsShort">Contacts</span></a>
+  </nav>
+  <div class="message" id="messageBox" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="symptomModal"><form class="modal" id="symptomForm"><div class="modal-title"><div><p class="eyebrow">MATRILLO JOURNAL</p><h2 data-i18n="logSymptom">Log a symptom</h2></div><button type="button" class="close-button" id="closeModal" aria-label="Close">×</button></div>
+    <label for="symptomName" data-i18n="whatNotice">What did you notice?</label><select id="symptomName"><option>Lower back ache</option><option>Nausea</option><option>Headache</option><option>Heartburn</option><option>Swelling</option><option>Other</option></select>
+    <label for="startedAt" data-i18n="whenStart">When did it start?</label><input id="startedAt" type="datetime-local" required>
+    <label for="intensity" data-i18n="intensity">How intense was it?</label><select id="intensity"><option>Mild</option><option>Medium</option><option>Severe</option></select>
+    <label for="symptomNotes" data-i18n="notesOptional">Notes (optional)</label><textarea id="symptomNotes" placeholder="Anything you’d like to remember?"></textarea><button class="primary-button full-button" type="submit" data-i18n="saveSymptom">Save symptom entry</button><p class="small-note" data-i18n="symptomDisclaimer">This log helps you keep track. It does not diagnose symptoms.</p></form></div>
+  <div class="modal-backdrop" id="profileModal"><form class="modal" id="quickProfileForm"><div class="modal-title"><div><p class="eyebrow">YOUR MATRILLO PROFILE</p><h2 data-i18n="pregnancyDetails">Pregnancy details</h2></div><button type="button" class="close-button" id="closeProfile" aria-label="Close profile">×</button></div>
+    <label for="quickName" data-i18n="yourName">Your name</label><input id="quickName" maxlength="60" required><label for="quickWeek" data-i18n="pregnancyWeek">Pregnancy week (optional with due date)</label><input id="quickWeek" type="number" min="1" max="42"><label for="quickDueDate" data-i18n="dueDate">Estimated due date</label><input id="quickDueDate" type="date"><button class="primary-button full-button" type="submit" data-i18n="saveDetails">Save pregnancy details</button><a class="profile-settings-link" href="../profile_setting/index.html" data-i18n="moreSettings">More profile settings →</a></form></div>
+</body>
+</html>

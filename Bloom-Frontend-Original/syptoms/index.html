@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Symptoms | Matrillo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
+  <script src="script.js" defer></script>
+  <script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../Dashboard/index.html"><span>✿</span> Matrillo</a>
+      <a class="back-link" href="../Dashboard/index.html">← Back to dashboard</a>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR CARE · SYMPTOMS</p>
+      <h1>Symptom journal</h1>
+      <p class="muted">
+        Keep a personal record of how you’re feeling and when symptoms happen.
+      </p>
+    </section>
+
+    <section class="summary-card">
+      <div class="summary-icon">♡</div>
+      <div>
+        <p class="eyebrow">MOST RECENT ENTRY</p>
+        <h2 id="latestName">No symptoms logged yet</h2>
+        <p class="muted" id="latestWhen">Your saved entries will appear here.</p>
+      </div>
+      <button class="add-button" id="openForm">＋ Add an entry</button>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Symptom history</h2>
+          <p class="muted">Entries are shown with the latest one first.</p>
+        </div>
+
+        <select id="filter" aria-label="Filter symptom history">
+          <option value="all">All symptoms</option>
+          <option>Lower back ache</option>
+          <option>Nausea</option>
+          <option>Headache</option>
+          <option>Heartburn</option>
+          <option>Swelling</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div id="history" class="history-list"></div>
+    </section>
+
+    <aside class="note">
+      <strong>A note about your journal</strong>
+      <p>
+        This page records what you enter; it does not diagnose symptoms or
+        decide what care you need. If you are concerned, contact your doctor
+        or midwife.
+      </p>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="entryModal">
+    <form class="modal" id="entryForm">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">PERSONAL JOURNAL</p>
+          <h2>Add a symptom entry</h2>
+        </div>
+        <button
+          class="close-button"
+          id="closeModal"
+          type="button"
+          aria-label="Close"
+        >×</button>
+      </div>
+
+      <label for="symptomName">What did you notice?</label>
+      <select id="symptomName">
+        <option>Lower back ache</option>
+        <option>Nausea</option>
+        <option>Headache</option>
+        <option>Heartburn</option>
+        <option>Swelling</option>
+        <option>Other</option>
+      </select>
+
+      <label for="startedAt">When did it start?</label>
+      <input id="startedAt" type="datetime-local" required>
+
+      <label for="duration">About how long did it last?</label>
+      <input id="duration" placeholder="For example, 20 minutes">
+
+      <label for="intensity">How intense was it?</label>
+      <select id="intensity">
+        <option>Mild</option>
+        <option>Medium</option>
+        <option>Severe</option>
+      </select>
+
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" placeholder="What would you like to remember?"></textarea>
+
+      <button class="save-button" type="submit">Save entry</button>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

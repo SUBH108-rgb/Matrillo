@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient sign in | Matrillo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #f4f7f3;
+      color: #263b32;
+      font-family: Arial, sans-serif;
+    }
+
+    .card {
+      width: min(430px, 100%);
+      padding: 32px;
+      border: 1px solid #e2e9e3;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 16px 40px #263b3210;
+    }
+
+    .brand {
+      color: #315c4d;
+      font-size: 23px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .eyebrow {
+      margin: 34px 0 8px;
+      color: #648175;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1.4px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+
+    .intro,
+    .small-note {
+      color: #68766f;
+      line-height: 1.55;
+    }
+
+    label {
+      display: block;
+      margin: 17px 0 7px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d8e1da;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    input:focus {
+      outline: 2px solid #91b8a0;
+      border-color: transparent;
+    }
+
+    .main-button,
+    .switch-button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .main-button {
+      background: #315c4d;
+      color: white;
+    }
+
+    .switch-button {
+      margin-top: 8px;
+      background: #edf3ee;
+      color: #315c4d;
+    }
+
+    .message {
+      min-height: 24px;
+      margin-top: 14px;
+      color: #9a3b3b;
+      font-size: 14px;
+    }
+
+    .small-note {
+      margin: 20px 0 0;
+      font-size: 12px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 18px;
+      color: #315c4d;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .forgot-link,
+    .small-action {
+      margin-top: 12px;
+      border: 0;
+      padding: 0;
+      color: #315c4d;
+      background: transparent;
+      font: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .forgot-panel {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e9e3;
+    }
+
+    .forgot-panel[hidden],
+    #signupOtpField[hidden],
+    #phoneField[hidden] { display: none; }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <a class="brand" href="../welcome/index.html">✿ Matrillo</a>
+
+    <p class="eyebrow">MATRILLO ACCOUNT</p>
+    <h1 id="pageTitle">Sign in</h1>
+    <p class="intro" id="pageIntro">
+      Sign in to open your pregnancy-care dashboard.
+    </p>
+
+    <form id="authForm">
+      <div id="nameField" hidden>
+        <label for="name">Your name</label>
+        <input id="name" type="text" maxlength="60" autocomplete="name">
+      </div>
+
+      <div id="roleField" hidden>
+        <label for="accountRole">Choose your account type</label>
+        <select id="accountRole">
+          <option value="patient">Patient</option>
+          <option value="family">Family member</option>
+          <option value="doctor">Doctor / care team</option>
+        </select>
+      </div>
+
+
+      <div id="phoneField" hidden>
+        <label for="phone">Mobile number</label>
+        <input id="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210">
+      </div>
+
+      <label for="email">Email or mobile number</label>
+      <input id="email" type="text" required autocomplete="username" placeholder="name@example.com or +91 mobile">
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        required
+        minlength="8"
+        autocomplete="current-password"
+      >
+
+      <div id="signupOtpField" hidden>
+        <label for="signupOtp">SMS OTP</label>
+        <input id="signupOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code sent to your phone">
+        <button class="small-action" id="resendSignupOtp" type="button">Send OTP again</button>
+      </div>
+
+      <button class="main-button" id="submitButton" type="submit">Sign in</button>
+    </form>
+
+    <button class="switch-button" id="switchMode" type="button">
+      Create an account
+    </button>
+
+    <button class="forgot-link" id="forgotLink" type="button">Forgot password?</button>
+
+    <section class="forgot-panel" id="forgotPanel" hidden>
+      <h2>Reset your password</h2>
+      <p class="intro">OTP tumhare account ke verified mobile number par jayega.</p>
+      <label for="resetIdentifier">Account email ya mobile</label>
+      <input id="resetIdentifier" autocomplete="username" placeholder="Email or +91 mobile">
+      <button class="main-button" id="sendResetOtp" type="button">Send OTP</button>
+      <div id="resetOtpFields" hidden>
+        <label for="resetOtp">SMS OTP</label>
+        <input id="resetOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password" minlength="8" autocomplete="new-password">
+        <label for="confirmNewPassword">Confirm new password</label>
+        <input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password">
+        <button class="main-button" id="saveNewPassword" type="button">Update password</button>
+      </div>
+      <button class="small-action" id="backToLogin" type="button">Back to sign in</button>
+      <p class="message" id="resetMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="message" id="message" role="status" aria-live="polite"></p>
+
+   <a class="back-link" href="../welcome/index.html">← Back to welcome page</a>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

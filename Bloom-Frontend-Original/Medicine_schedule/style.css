@@ -1,0 +1,104 @@
+:root{--green:#315c4d;--ink:#263b35;--muted:#748078;--page:#f7f6f1;--line:#e7e9e2;--white:#fff;--soft:#edf3ed}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}
+.page{max-width:1050px;margin:auto;padding:24px clamp(16px,4vw,42px) 48px}.topbar,.brand,.back-link,.section-head,.summary-card,.medicine-top,.modal-head{display:flex;align-items:center}.topbar,.section-head{justify-content:space-between;gap:14px}.topbar{margin-bottom:38px}.brand{gap:8px;color:var(--green);text-decoration:none;font-size:21px;font-weight:700}.brand span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--green);color:#fff}.back-link{color:var(--green);font-size:13px;text-decoration:none}.intro{margin-bottom:25px}.eyebrow{margin:0 0 7px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px}h1{margin:0;font-size:clamp(27px,4vw,36px);letter-spacing:-1px}h2{margin:0;font-size:18px}.muted{color:var(--muted)}.intro .muted{margin:8px 0 0}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}.summary-card,.panel,.alarm-panel{border:1px solid var(--line);border-radius:16px;background:var(--white)}.summary-card{gap:12px;padding:17px}.summary-card p{margin:0;color:var(--muted);font-size:12px}.summary-card strong{display:block;margin-top:2px;font-size:20px}.summary-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#f7e9e3;color:#996754;font-size:20px}.summary-icon.mint{background:#e8f1e9;color:var(--green)}.summary-icon.lavender{background:#eeebf7;color:#70658d}.panel{padding:21px;box-shadow:0 9px 25px #263b3509}.section-head{margin-bottom:15px}.section-head p{margin:4px 0 0;font-size:12px}.add-button,.save-button{border:0;border-radius:10px;background:var(--green);color:#fff;padding:10px 14px;font-size:12px;font-weight:700}
+.medicine-list{display:grid;gap:12px}.medicine-card{padding:14px;border:1px solid #efefe9;border-radius:13px;background:#fbfbf9}.medicine-top{gap:13px}.medicine-symbol,.medicine-photo{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:13px;background:#f7e9e3;font-size:22px}.medicine-photo{object-fit:cover}.medicine-info{min-width:0}.medicine-info h3{margin:0;font-size:14px}.medicine-info p{margin:2px 0 0;color:var(--muted);font-size:12px}.medicine-info .stock-line{color:var(--green);font-weight:700}.dose-list{display:grid;gap:7px;margin-top:13px}.dose-row{display:flex;align-items:center;gap:8px;min-height:43px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:#fff}.dose-row strong{min-width:105px;margin-right:auto;font-size:12px}.status-button,.recorded-status{white-space:nowrap;padding:7px 10px;border:1px solid #d8e6da;border-radius:8px;background:#eef5ee;color:#3d694d;font-size:11px;font-weight:700}.skip-button,.recorded-status.skip{border-color:#eadfce;background:#f8f1e9;color:#8a6543}.empty-message{padding:25px;text-align:center;color:var(--muted)}
+.alarm-panel{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:16px;padding:18px}.alarm-panel h2{font-size:16px}.alarm-panel .muted{max-width:650px;margin:5px 0 0;font-size:12px}.secondary-button{flex:0 0 auto;border:1px solid #dce5dc;border-radius:10px;background:#f6faf6;color:var(--green);padding:10px 13px;font-size:12px;font-weight:700}.alert-card{display:flex;align-items:center;gap:14px;margin-top:15px;padding:15px;border:1px solid #e8d5bb;border-radius:14px;background:#fff8eb}.alert-card h2{font-size:16px}.alert-card .muted{margin:3px 0 0;font-size:12px}.alert-photo{width:58px;height:58px;object-fit:cover;border-radius:12px}.close-alert{margin-left:auto;border:0;background:transparent;font-size:22px;color:var(--muted)}.reminder{display:flex;gap:12px;margin-top:16px;padding:16px;border-radius:14px;background:var(--soft)}.reminder-icon{font-size:19px;color:var(--green)}.reminder strong{font-size:13px}.reminder p{margin:4px 0 0;color:#68776f;font-size:12px}
+.modal-backdrop{position:fixed;inset:0;z-index:3;display:none;align-items:center;justify-content:center;padding:16px;background:#14251f77;overflow:auto}.modal-backdrop.open{display:flex}.modal{width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px;border-radius:17px;background:#fff}.modal-head{justify-content:space-between;margin-bottom:16px}.modal-head h2{font-size:20px}.close-button{width:34px;height:34px;border:0;border-radius:9px;background:#f2f3ef;font-size:19px}label{display:block;margin:12px 0 5px;font-size:12px;font-weight:700}.small-label{margin-top:0;font-size:11px}input{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff}.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field-help{margin:5px 0;color:var(--muted);font-size:11px}.photo-preview-wrap{display:flex;align-items:center;gap:12px;margin-top:10px}.photo-preview-wrap img{width:64px;height:64px;object-fit:cover;border-radius:10px}.text-button{border:0;background:none;color:var(--green);font-size:12px;text-decoration:underline}.save-button{width:100%;margin-top:17px}.toast{position:fixed;bottom:20px;left:50%;z-index:5;display:none;transform:translateX(-50%);max-width:calc(100% - 24px);padding:10px 15px;border-radius:10px;background:#263b35;color:#fff;font-size:12px;text-align:center}.toast.show{display:block}.hidden{display:none!important}
+@media(max-width:680px){.page{padding:17px 13px 35px}.topbar{margin-bottom:30px}.summary{grid-template-columns:1fr}.summary-card{padding:13px}.section-head{align-items:flex-start;flex-direction:column}.alarm-panel{align-items:flex-start;flex-direction:column}.secondary-button{width:100%}.time-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.modal{padding:18px}.dose-row{gap:6px}.dose-row strong{min-width:78px}}
+
+/* Naya, saaf look aur hour-minute-AM/PM selectors */
+body{background:radial-gradient(ellipse at top left,#eef5ef 0,transparent 34%),var(--page)}
+.page{max-width:1080px}
+.summary-card,.panel,.alarm-panel{box-shadow:0 10px 30px #263b3508}
+.summary-card{border-color:#e8ebe4;transition:transform .18s ease,box-shadow .18s ease}
+.summary-card:hover{transform:translateY(-2px);box-shadow:0 14px 32px #263b3510}
+.panel{border-radius:20px;padding:24px}
+.add-button,.save-button,.secondary-button{transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.add-button:hover,.save-button:hover{background:#244b3d;box-shadow:0 7px 18px #315c4d24;transform:translateY(-1px)}
+.modal-backdrop{backdrop-filter:blur(5px)}
+.modal{border:1px solid #eef0e9;border-radius:22px;box-shadow:0 24px 80px #14251f30}
+.modal-head{padding-bottom:13px;border-bottom:1px solid #eef0e9}
+input,select{font-size:14px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus{border-color:#7da18d;box-shadow:0 0 0 3px #315c4d14}
+input[type="file"]{padding:9px;background:#fafbf8;font-size:12px}
+.time-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+.time-heading label{margin:0;font-size:13px}
+.time-badge{padding:5px 9px;border:1px solid #dfe9df;border-radius:99px;background:#f1f7f1;color:var(--green);font-size:10px;font-weight:700;white-space:nowrap}
+.time-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:9px}
+.time-slot{padding:12px;border:1px solid #e9ede6;border-radius:14px;background:linear-gradient(145deg,#fbfcfa,#f5f8f4)}
+.slot-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#41554b;font-size:11px;font-weight:700}
+.slot-title small{color:#87948a;font-size:9px;font-weight:600}
+.time-selects{display:grid;grid-template-columns:1.1fr 1.1fr 1.2fr;gap:5px}
+.time-selects select{min-width:0;width:100%;padding:9px 5px;border:1px solid #e2e8e0;border-radius:9px;background:#fff;color:var(--ink);font-size:12px;text-align:center}
+.field-help{margin:4px 0 2px}
+.form-grid{margin-top:4px}
+.medicine-card{border-color:#e9ede6;border-radius:16px;background:#fff;box-shadow:0 7px 20px #263b3506}
+.dose-row{border-color:#edf0eb;background:#fbfcfa}
+.alarm-panel{border-radius:17px}
+@media(max-width:680px){.panel{padding:17px}.time-grid{grid-template-columns:1fr}.time-slot{padding:11px}.modal{border-radius:18px}.time-selects select{padding:10px 6px}}
+
+/* Reminder times ek seedhi list mein hain; extra rows zaroorat par hi khulti hain. */
+.time-grid{grid-template-columns:1fr;gap:8px;margin-top:10px}
+.time-slot{display:grid;grid-template-columns:145px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border:1px solid #e8ece6;border-radius:12px;background:#fafbf9}
+.slot-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.slot-title{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin:0;font-size:12px}
+.slot-title small{font-size:10px;font-weight:500}
+.time-selects{display:grid;grid-template-columns:minmax(74px,1fr) minmax(74px,1fr) minmax(82px,1fr);gap:8px}
+.time-selects select{height:42px;padding:8px 10px;border:1px solid #e1e7df;border-radius:9px;background:#fff;font-size:14px;text-align:center}
+.remove-time{border:0;background:transparent;color:#8a6b65;font-size:10px}
+.add-time-button{margin-top:9px;padding:9px 12px;border:1px dashed #b8cbbd;border-radius:10px;background:#f7faf6;color:var(--green);font-size:12px;font-weight:700}
+.add-time-button:hover{background:#edf5ee}
+@media(max-width:520px){.time-slot{grid-template-columns:1fr;gap:7px}.slot-heading{min-height:24px}.time-selects{grid-template-columns:1fr 1fr 1fr}.time-selects select{height:44px;padding:8px 4px}.add-time-button{width:100%}}
+
+/* Polished time-entry controls */
+.time-heading{margin-top:20px;padding-top:15px;border-top:1px solid #edf0eb}
+.time-heading>div{display:grid;gap:2px}
+.time-heading label{color:#263b35;font-size:14px;font-weight:700}
+.time-heading .field-help{font-size:11px}
+.time-badge{padding:6px 10px;background:#eef5ef;color:#315c4d}
+.time-grid{gap:9px;margin-top:12px}
+.time-slot{grid-template-columns:minmax(135px,1fr) auto;gap:16px;padding:12px 14px;border:1px solid #e7ece6;border-radius:15px;background:linear-gradient(110deg,#fcfdfb,#f6f9f5);transition:border-color .15s ease,box-shadow .15s ease}
+.time-slot:focus-within{border-color:#9cb9a3;box-shadow:0 0 0 3px #315c4d0d}
+.slot-heading{justify-content:flex-start}
+.slot-title{gap:3px;color:#33483d;font-size:12px}
+.slot-title small{color:#819087;font-size:10px}
+.time-selects{display:flex;align-items:center;gap:0;width:250px;padding:5px;border:1px solid #e1e8e0;border-radius:12px;background:#fff;box-shadow:0 2px 5px #263b3506}
+.time-selects select{height:38px;padding:6px 7px;border:0;border-radius:8px;background-color:transparent;color:#263b35;font-size:14px;font-weight:650;text-align:center;cursor:pointer;box-shadow:none}
+.time-selects select:nth-child(1){width:66px}
+.time-selects select:nth-child(2){width:72px;border-left:1px solid #edf0eb;border-radius:0}
+.time-selects select:nth-child(3){width:82px;margin-left:5px;background:#edf5ee;color:#315c4d;font-size:12px;font-weight:750}
+.time-selects select:focus{outline:2px solid #b4ccb8;outline-offset:-2px;box-shadow:none}
+.remove-time{padding:5px 8px;border:1px solid #f0e5e3;border-radius:8px;background:#fff;color:#946d66;font-size:10px;transition:background .15s ease}
+.remove-time:hover{background:#fbf2f0}
+.add-time-button{display:inline-flex;align-items:center;gap:6px;margin-top:11px;padding:10px 13px;border:1px solid #dce8de;border-radius:10px;background:#f4f8f4;color:#315c4d;font-size:12px;transition:background .15s ease,border-color .15s ease}
+.add-time-button:hover{border-color:#b7cdbb;background:#edf5ee}
+@media(max-width:520px){
+  .time-slot{grid-template-columns:1fr;gap:8px;padding:11px 12px}
+  .slot-heading{min-height:unset}
+  .time-selects{width:100%;max-width:300px}
+  .time-selects select:nth-child(1){flex:1}
+  .time-selects select:nth-child(2){flex:1}
+  .time-selects select:nth-child(3){flex:1}
+  .add-time-button{width:100%;justify-content:center}
+}
+
+/* Bloom ke pregnancy-care colors aur custom reminder sound controls */
+:root{--green:#477563;--page:#fbf7f3;--soft:#f7eee9}
+body{background:radial-gradient(ellipse at 8% 0,#f9e8e3 0,transparent 32%),radial-gradient(ellipse at 95% 10%,#edf4ed 0,transparent 28%),var(--page)}
+.brand span{color:#b87574}.panel,.summary-card,.alarm-panel{border-color:#efe5df;box-shadow:0 12px 34px #744f3e0b}
+.alarm-panel{display:block;background:linear-gradient(130deg,#fffaf7,#f4f8f2)}
+.sound-label{display:block;margin:14px 0 5px;font-size:12px;font-weight:700}
+.sound-buttons{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px}
+.sound-buttons .secondary-button{width:auto}
+.song-preview{display:block;width:min(430px,100%);height:38px;margin-top:8px}
+.profile-avatar{border:0;cursor:pointer;font-size:15px;font-weight:750;color:#704c50;background:linear-gradient(145deg,#f6dcd8,#e9efe4);box-shadow:0 0 0 3px white,0 0 0 4px #eadbd4}
+.profile-modal{border:1px solid #f0e3dc;box-shadow:0 24px 80px #543b3033}
+.profile-settings-link{display:block;margin-top:12px;color:var(--green);font-size:12px;font-weight:700;text-align:center;text-decoration:none}
+@media(max-width:600px){.sound-buttons{align-items:stretch;flex-direction:column}.sound-buttons .secondary-button{width:100%}}
+
+.medicine-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.medicine-actions button{min-height:34px;padding:7px 12px;border-radius:8px;font-size:11px}.medicine-actions .text-button{border:1px solid #eadfdf;background:#fff;color:#9a5656}
+
+
+/* Keep the site clear of popup toast messages. */
+.toast,.toast.show{display:none!important}

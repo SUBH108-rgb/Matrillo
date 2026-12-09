@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor View | Matrillo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
+  <script src="script.js" defer></script>
+  <script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../welcome/index.html"><span>✿</span> Matrillo</a>
+      <button class="role-logout" id="roleLogout" type="button">Sign out</button>
+    </header>
+
+    <section class="intro">
+      <div><p class="eyebrow">CARE TEAM · PATIENT SUMMARY</p><h1>Doctor view</h1><p class="muted">A quick view of information the patient has chosen to record.</p></div>
+      <span class="shared-badge">PATIENT-SHARED VIEW</span>
+    </section>
+
+    <section class="consent-note"><span>🔒</span><div><strong>Patient-controlled information</strong><p>Patient information appears here only after the patient creates a doctor invite code and chooses what to share.</p></div></section>
+
+    <section class="card doctor-connect" id="doctorConnectCard">
+      <p class="eyebrow">PATIENT INVITE</p>
+      <h2>Connect to a patient</h2>
+        <p class="muted">Enter the one-time code created by the patient. Only the details they selected will appear here.</p>
+      <form id="doctorConnectForm">
+        <label for="doctorInviteCode">16-character invite code</label>
+        <input id="doctorInviteCode" maxlength="16" minlength="16" required autocomplete="off" placeholder="Enter patient’s code">
+        <button type="submit">Connect securely</button>
+      </form>
+      <p id="doctorConnectMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="patient-card" id="doctorPatientCard" hidden>
+      <div class="patient-avatar">A</div>
+      <div class="patient-details"><p class="eyebrow">PATIENT PROFILE</p><h2>Patient information</h2><p>Details shared by the patient will appear here.</p></div>
+      <div class="profile-chip">Patient-entered details</div>
+    </section>
+
+    <div class="dashboard-grid" id="doctorDashboardGrid" hidden>
+      <section class="card">
+        <div class="section-heading"><div><p class="eyebrow">MEDICINE TRACKER</p><h2>Recent dose status</h2></div><span class="section-icon mint">◷</span></div>
+        <div id="medicineList" class="medicine-list"></div>
+        <p class="small-note">The patient records each dose as taken or skipped.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-heading"><div><p class="eyebrow">PATIENT JOURNAL</p><h2>Recent symptom entries</h2></div><span class="section-icon peach">♡</span></div>
+        <div id="symptomList" class="symptom-list"></div>
+        <p class="small-note">Entries are patient-reported notes, not a clinical assessment.</p>
+      </section>
+
+      <section class="card contact-card">
+        <div class="section-heading"><div><p class="eyebrow">CARE COORDINATION</p><h2>Clinic details</h2></div><span class="section-icon lilac">✚</span></div>
+        <div id="clinicInfo" class="clinic-info"></div>
+        <a class="contact-link" id="clinicCall" href="#" aria-disabled="true">☎ Call clinic</a>
+      </section>
+
+      <section class="card">
+        <div class="section-heading"><div><p class="eyebrow">RECORD NOTES</p><h2>Clinician notes</h2></div><span class="section-icon yellow">✎</span></div>
+        <p class="muted note-text">Notes are saved privately to this signed-in doctor account in MongoDB. They are not a medical record.</p>
+        <form id="doctorNoteForm" class="note-form"><textarea id="doctorNote" maxlength="300" placeholder="Write a private account note…"></textarea><button type="submit">Save note</button></form>
+        <p id="savedDoctorNote" class="saved-note"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

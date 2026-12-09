@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile &amp; Settings | Matrillo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
+  <script src="script.js" defer></script>
+  <script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../Dashboard/index.html">
+        <span>✿</span> Matrillo
+      </a>
+      <a class="back-link" href="../Dashboard/index.html">
+        ← Back to dashboard
+      </a>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR CARE · SETTINGS</p>
+      <h1>Profile &amp; settings</h1>
+      <p class="muted">Keep your pregnancy details and preferences up to date.</p>
+    </section>
+
+    <section class="card profile-card">
+      <div class="card-heading">
+        <span class="avatar" id="avatarLetter">A</span>
+        <img class="profile-photo hidden" id="avatarPhoto" alt="Your profile photo">
+        <div>
+          <p class="eyebrow">YOUR PROFILE</p>
+          <h2 id="profileHeading">Your profile</h2>
+          <p class="muted">Patient profile</p>
+        </div>
+      </div>
+
+      <form id="profileForm">
+        <div class="form-grid">
+          <div class="photo-field">
+            <label>Profile photo</label>
+            <button class="photo-choice" id="openCamera" type="button">📷 Use camera</button>
+            <label class="photo-choice" for="devicePhoto">🖼 Choose from this device</label>
+            <input class="photo-input" id="devicePhoto" type="file" accept="image/*">
+            <div class="camera-box hidden" id="cameraBox">
+              <video id="cameraPreview" autoplay playsinline></video>
+              <div class="camera-actions">
+                <button class="photo-choice" id="takePhoto" type="button">Take photo</button>
+                <button class="photo-choice camera-close" id="closeCamera" type="button">Close camera</button>
+              </div>
+            </div>
+            <small class="field-help">Photo choose karo, phir Save profile dabao.</small>
+            <button class="remove-photo hidden" id="removeProfilePhoto" type="button">Remove photo</button>
+          </div>
+          <div>
+            <label for="name">Your name</label>
+            <input id="name" maxlength="60" required placeholder="Enter your name">
+          </div>
+
+          <div>
+            <label for="week">Current pregnancy week</label>
+            <input
+              id="week"
+              type="number"
+              min="1"
+              max="42"
+              placeholder="Optional if you enter a due date"
+            >
+          </div>
+
+          <div>
+            <label for="dueDate">Estimated due date (optional)</label>
+            <input id="dueDate" type="date">
+          </div>
+
+          <div>
+            <label for="timezone">Time zone</label>
+            <select id="timezone">
+              <option value="local">Use this device’s time zone</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="save-button" type="submit">Save profile</button>
+      </form>
+    </section>
+
+    <section class="card preferences-card">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">APP PREFERENCES</p>
+          <h2>Reminder preferences</h2>
+        </div>
+        <span class="settings-icon">⚙</span>
+      </div>
+
+      <label class="preference">
+        <span>
+          <strong>Medicine reminder display</strong>
+          <small>Browser notifications require permission on this device.</small>
+        </span>
+        <input type="checkbox" data-setting="medicine">
+        <i></i>
+      </label>
+
+      <label class="preference">
+        <span>
+          <strong>Show medicine names in reminders</strong>
+          <small>Choose whether medicine names appear in reminders.</small>
+        </span>
+        <input type="checkbox" data-setting="medicineNames">
+        <i></i>
+      </label>
+
+      <label class="preference">
+        <span>
+          <strong>Weekly pregnancy note</strong>
+          <small>Preference only; no message will be sent.</small>
+        </span>
+        <input type="checkbox" data-setting="weeklyNote">
+        <i></i>
+      </label>
+
+      <button class="save-button secondary" id="savePreferences" type="button">
+        Save preferences
+      </button>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">ACCOUNT SECURITY</p>
+      <h2>Verified mobile number</h2>
+      <p class="muted" id="phoneStatus">Forgot-password OTP will be sent to this verified number.</p>
+      <form id="phoneForm">
+        <label for="accountPhone">Mobile number</label>
+        <input id="accountPhone" type="tel" required autocomplete="tel" placeholder="+91 98765 43210">
+        <div id="phoneOtpField" hidden>
+          <label for="phoneOtp">SMS OTP</label>
+          <input id="phoneOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+        </div>
+        <button class="save-button secondary" id="phoneSubmit" type="submit">Send verification OTP</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">ACCOUNT</p>
+      <h2>Sign out</h2>
+      <p class="muted">Sign out of this account on this browser.</p>
+      <button class="save-button secondary" id="logoutButton" type="button">
+        Sign out
+      </button>
+    </section>
+
+    <section class="card links-card">
+      <div>
+        <p class="eyebrow">YOUR PAGES</p>
+        <h2>Manage your information</h2>
+      </div>
+
+      <div class="quick-links">
+        <a href="../Medicine_schedule/index.html">Medicines <span>→</span></a>
+        <a href="../syptoms/index.html">Symptom journal <span>→</span></a>
+        <a href="../food_guide/index.html">Food guide <span>→</span></a>
+        <a href="../contacts/index.html">Emergency &amp; contacts <span>→</span></a>
+        <a href="../family/index.html">Family view <span>→</span></a>
+        <a href="../family/index.html">Family &amp; doctor sharing <span>→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

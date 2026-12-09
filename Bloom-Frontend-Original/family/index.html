@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family View | Matrillo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
+  <script src="script.js" defer></script>
+  <script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../welcome/index.html"><span>✿</span> Matrillo</a>
+      <button class="role-logout" id="roleLogout" type="button">Sign out</button>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR CARE · FAMILY SUPPORT</p>
+      <h1>Family view</h1>
+      <p class="muted">Choose what to share with a trusted family member.</p>
+    </section>
+
+    <section class="card" id="connectCard">
+      <p class="eyebrow">FAMILY ACCOUNT</p>
+      <h2>Connect with an invite code</h2>
+      <p class="muted">Family member: enter the code shared by the patient.</p>
+      <form id="connectForm">
+        <label for="inviteInput">Invite code</label>
+        <input id="inviteInput" maxlength="16" minlength="16" required autocomplete="off" placeholder="Enter the 16-character code">
+        <button class="save-button" type="submit">Connect to patient</button>
+      </form>
+    </section>
+
+    <div class="layout" id="patientLayout">
+      <section class="card preferences">
+        <p class="eyebrow">PATIENT CONTROLS SHARING</p>
+        <h2>What would you like to share?</h2>
+        <p class="muted">Only selected information will be visible to the connected family account.</p>
+
+        <label class="choice">
+          <span class="choice-copy"><strong>Pregnancy week</strong><small>Share the current week</small></span>
+          <input type="checkbox" data-share="week"><span class="switch"></span>
+        </label>
+
+        <label class="choice">
+          <span class="choice-copy"><strong>Medicine reminders</strong><small>Share today’s medicine schedule and recorded taken/skipped history</small></span>
+          <input type="checkbox" data-share="medicine"><span class="switch"></span>
+        </label>
+
+        <label class="choice">
+          <span class="choice-copy"><strong>Symptom summary</strong><small>Share up to three recent symptom entries</small></span>
+          <input type="checkbox" data-share="symptoms"><span class="switch"></span>
+        </label>
+
+        <label class="choice">
+          <span class="choice-copy"><strong>Saved contacts</strong><small>Share saved doctor, clinic, and trusted-person contacts</small></span>
+          <input type="checkbox" data-share="doctor"><span class="switch"></span>
+        </label>
+
+        <button class="save-button" id="savePreferences" type="button">Save sharing choices</button>
+        <button class="save-button secondary" id="createInvite" type="button">Create family invite code</button>
+        <button class="save-button secondary" id="createDoctorInvite" type="button">Create doctor invite code</button>
+        <p id="inviteResult" class="muted" aria-live="polite"></p>
+        <button class="save-button secondary" id="revokeFamily" type="button">Revoke family access</button>
+      </section>
+
+      <section class="card preview">
+        <p class="eyebrow">YOUR PREVIEW</p>
+        <h2>Selected information</h2>
+        <div class="preview-list">
+          <div class="preview-item" data-preview="week"><span>🌱</span><div><strong>Pregnancy progress</strong><small id="weekText">Not added</small></div></div>
+          <div class="preview-item" data-preview="medicine"><span>◷</span><div><strong>Medicine reminders</strong><small id="medicineText">Not added</small></div></div>
+          <div class="preview-item" data-preview="symptoms"><span>♡</span><div><strong>Symptom summary</strong><small id="symptomText">Not added</small></div></div>
+          <div class="preview-item" data-preview="doctor"><span>✚</span><div><strong>Shared contacts</strong><small id="doctorText">Not added</small></div></div>
+        </div>
+        <p id="previewEmpty" class="muted">You have not selected anything to share.</p>
+      </section>
+    </div>
+
+    <section class="card" id="sharedCard" hidden>
+      <p class="eyebrow">SHARED WITH YOU</p>
+      <h2 id="sharedHeading">Patient information</h2>
+      <div id="sharedInfo"></div>
+    </section>
+
+    <aside class="note">
+      <strong>Sharing information</strong>
+      <p>Invite codes expire after 24 hours. Share them only with someone you trust. Connected accounts can see only the information you choose to share.</p>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Reinstall these with npm install when setting up the backend.
+node_modules/
+# Keep local credentials and connection strings out of version control.
+.env
+# Logs and coverage reports are generated locally.
+*.log
+coverage/

@@ -1,0 +1,9 @@
+{
+  "name": "bloom-local-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A learning Node.js backend for the Bloom website prototype",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medicine schedule | Matrillo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
+  <script src="script.js" defer></script>
+  <script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><a class="brand" href="../Dashboard/index.html"><span>✿</span> Matrillo</a><a class="back-link" href="../Dashboard/index.html">← Back to dashboard</a></header>
+    <section class="intro"><p class="eyebrow">YOUR CARE · MEDICINES</p><h1>Medicine schedule</h1><p class="muted">Add up to three simple AM/PM reminders for each medicine.</p></section>
+    <section class="summary">
+      <article class="summary-card"><span class="summary-icon">◷</span><div><p>Today's doses</p><strong id="scheduledCount">0</strong></div></article>
+      <article class="summary-card"><span class="summary-icon mint">✓</span><div><p>Doses recorded</p><strong id="takenCount">0</strong></div></article>
+      <article class="summary-card"><span class="summary-icon lavender">↻</span><div><p>Next reminder</p><strong id="nextDose">—</strong></div></article>
+    </section>
+    <section class="panel">
+      <div class="section-head"><div><h2>Today's medicine doses</h2><p class="muted" id="todayLabel"></p></div><button class="add-button" id="addMedicine" type="button">＋ Add medicine</button></div>
+      <div id="medicineList" class="medicine-list" aria-live="polite"></div>
+    </section>
+    <section class="alarm-panel"><div><p class="eyebrow">REMINDERS</p><h2>Your reminder sound</h2><p class="muted">Apni pasand ka chhota audio/song chuno. Reminder sunne ke liye yeh page khula rakho; browser band hone par alarm nahi bajega.</p><label class="sound-label" for="alarmSong">Choose an audio file</label><input id="alarmSong" type="file" accept="audio/*"><p class="field-help" id="soundStatus">Default Matrillo tone selected.</p><audio id="songPreview" controls class="song-preview hidden"></audio><div class="sound-buttons"><button class="secondary-button" id="enableAlarmSound" type="button">Enable alarm sound</button><button class="secondary-button" id="previewSong" type="button">Preview sound</button><button class="secondary-button" id="testReminder" type="button">Test reminder</button><button class="text-button" id="resetSong" type="button">Use default tone</button><button class="secondary-button" id="enableNotifications" type="button">Allow notifications</button></div></div></section>
+    <section class="alert-card hidden" id="dueAlert" role="status" aria-live="polite"><img id="alertPhoto" alt="Medicine photo" class="alert-photo hidden"><div><p class="eyebrow">MEDICINE REMINDER</p><h2 id="alertName">Dose is due</h2><p class="muted" id="alertDetails"></p></div><button type="button" class="stop-alarm" id="stopAlarm" aria-label="Stop alarm sound">Stop alarm</button><button type="button" class="close-alert" id="closeAlert" aria-label="Close reminder">×</button></section>
+    <aside class="reminder"><span class="reminder-icon">ⓘ</span><div><strong>Follow your prescribed schedule</strong><p>Set reminder times and dose quantities exactly as prescribed. Matrillo is a reminder tool, not medical advice. If you are unsure about a missed dose, ask your doctor or pharmacist.</p></div></aside>
+  </main>
+  <div class="modal-backdrop" id="medicineModal">
+    <form class="modal" id="medicineForm">
+      <div class="modal-head"><div><p class="eyebrow">YOUR MEDICINE LIST</p><h2 id="medicineModalTitle">Add a medicine</h2></div><button class="close-button" id="closeModal" type="button" aria-label="Close">×</button></div>
+      <label for="medicineName">Medicine name</label><input id="medicineName" maxlength="120" required placeholder="Enter the prescribed name">
+      <label for="medicineDose">Dose</label><input id="medicineDose" maxlength="120" required value="1 tablet" placeholder="For example, 1 tablet">
+      <div class="time-heading"><div><label>Reminder time</label><p class="field-help">Hour, minute aur AM/PM chuno.</p></div><span class="time-badge">Up to 3</span></div>
+      <div class="time-grid">
+        <div class="time-slot"><div class="slot-heading"><span class="slot-title">Reminder 1 <small>Required</small></span></div><div class="time-selects" data-time-fields="1"></div></div>
+        <div class="time-slot hidden" id="reminderSlot2"><div class="slot-heading"><span class="slot-title">Reminder 2 <small>Optional</small></span><button class="remove-time" type="button" data-remove-time="2">Remove</button></div><div class="time-selects" data-time-fields="2"></div></div>
+        <div class="time-slot hidden" id="reminderSlot3"><div class="slot-heading"><span class="slot-title">Reminder 3 <small>Optional</small></span><button class="remove-time" type="button" data-remove-time="3">Remove</button></div><div class="time-selects" data-time-fields="3"></div></div>
+      </div>
+      <button class="add-time-button" id="addReminderTime" type="button">＋ Add another time</button>
+      <label for="stockCount">Tablets you have right now</label><input id="stockCount" type="number" min="0" step="1" required placeholder="Count the remaining tablets">
+      <p class="field-help">Har Taken reminder par stock se 1 tablet ghategi.</p>
+      <label for="medicinePhoto">Medicine photo (optional)</label><input id="medicinePhoto" type="file" accept="image/*" capture="environment"><p class="field-help">Phone par camera khul sakta hai; computer par image file chuno.</p>
+      <div class="photo-preview-wrap hidden" id="photoPreviewWrap"><img id="photoPreview" alt="Selected medicine photo"><button type="button" id="removePhoto" class="text-button">Remove photo</button></div>
+      <label for="medicineNote">Note (optional)</label><input id="medicineNote" maxlength="120" placeholder="For example, with food">
+      <button class="save-button" id="saveMedicineButton" type="submit">Save medicine and times</button>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+:root{--green:#315c4d;--ink:#263b35;--muted:#748078;--page:#f7f6f1;--line:#e7e9e2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.page{max-width:1030px;margin:auto;padding:24px clamp(16px,4vw,42px) 50px}
+.topbar,.brand,.back-link,.card-heading,.form-heading,.contact-tabs{display:flex;align-items:center}
+.topbar,.form-heading{justify-content:space-between;gap:14px}
+.topbar{margin-bottom:38px}
+.brand{gap:8px;color:var(--green);text-decoration:none;font-size:21px;font-weight:700}
+.brand span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--green);color:white}
+.back-link{color:var(--green);font-size:13px;text-decoration:none}
+.intro{margin-bottom:23px}
+.eyebrow{margin:0 0 6px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px}
+h1{margin:0;font-size:clamp(27px,4vw,36px);letter-spacing:-1px}
+h2{margin:0;font-size:18px}
+.muted{color:var(--muted)}
+.intro .muted{margin:8px 0 0}
+.emergency-banner,.privacy-note{display:flex;gap:12px;padding:15px;border-radius:14px}
+.emergency-banner{margin-bottom:16px;background:#fff0ea}
+.emergency-icon{color:#aa6048;font-size:21px}
+.emergency-banner strong,.privacy-note strong{font-size:13px}
+.emergency-banner p,.privacy-note p{margin:3px 0 0;color:#786c65;font-size:12px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contact-card,.card{border:1px solid var(--line);border-radius:16px;background:white}
+.contact-card{padding:21px;box-shadow:0 9px 25px #263b3509}
+.contact-card.emergency{background:#fffaf7}
+.contact-card.doctor{background:#f8f7fc}
+.card-heading{gap:9px;margin-bottom:16px}
+.kind-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#f7e7df;color:#a45c43}
+.doctor .kind-icon{background:#ece9f5;color:#71668d}
+.kind-label{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.8px}
+.contact-card h2{font-size:18px}
+.contact-card>p{min-height:37px;margin:6px 0 15px;font-size:12px}
+.call-button{display:block;padding:11px;border-radius:10px;background:var(--green);color:white;text-align:center;text-decoration:none;font-size:12px;font-weight:700}
+.doctor .call-button{background:#71668d}
+.call-button.disabled{background:#b7c2bb;pointer-events:none}
+.edit-button{margin-top:11px;padding:7px 0;border:0;background:none;color:var(--green);font-size:12px;font-weight:700}
+.contact-form-card{max-width:620px;margin:18px auto 0;padding:21px;box-shadow:0 9px 25px #263b3509}
+.form-heading h2{font-size:19px}
+.form-emoji{font-size:26px}
+.contact-tabs{gap:7px;margin:15px 0 4px;padding:4px;border-radius:11px;background:#f4f5f1}
+.tab{flex:1;padding:9px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:12px}
+.tab.active{background:white;color:var(--green);font-weight:700;box-shadow:0 2px 7px #263b3510}
+label{display:block;margin:12px 0 5px;font-size:12px;font-weight:700}
+input{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:white}
+.save-button{width:100%;margin-top:16px;padding:11px;border:0;border-radius:10px;background:var(--green);color:white;font-size:12px;font-weight:700}
+.privacy-note{display:block;margin-top:17px;background:#edf3ed}
+.privacy-note p{color:#68776f}
+.toast{position:fixed;bottom:20px;left:50%;z-index:5;display:none;transform:translateX(-50%);padding:10px 15px;border-radius:10px;background:#263b35;color:white;font-size:12px}
+.toast.show{display:block}
+@media(max-width:650px){.page{padding:17px 13px 35px}.topbar{margin-bottom:29px}.contact-grid{grid-template-columns:1fr}.contact-card,.contact-form-card{padding:16px}.contact-card>p{min-height:0}}
+
+/* Keep the site clear of popup toast messages. */
+.toast,.toast.show{display:none!important}

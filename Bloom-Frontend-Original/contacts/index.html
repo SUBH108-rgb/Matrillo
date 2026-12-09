@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacts | Matrillo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
+  <script src="script.js" defer></script>
+  <script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><a class="brand" href="../Dashboard/index.html"><span>✿</span> Matrillo</a><a class="back-link" href="../Dashboard/index.html">← Back to dashboard</a></header>
+    <section class="intro">
+      <p class="eyebrow">YOUR CARE · CONTACTS</p>
+      <h1>People here for you</h1>
+      <p class="muted">Keep your trusted person and clinic details close at hand.</p>
+    </section>
+
+    <section class="emergency-banner">
+      <span class="emergency-icon">♡</span>
+      <div><strong>Your support contacts</strong><p>Tap a call button to open your device’s phone app. If you need urgent help, contact your local emergency service.</p></div>
+    </section>
+
+    <section class="contact-grid">
+      <article class="contact-card emergency">
+        <div class="card-heading"><span class="kind-icon">✚</span><span class="kind-label">TRUSTED PERSON</span></div>
+        <h2 id="emergencyName">Emergency contact not added</h2>
+        <p id="emergencyRelation" class="muted">Add a family member or trusted person.</p>
+        <a class="call-button disabled" id="emergencyCall" href="#" aria-disabled="true">☎ Call trusted person</a>
+        <button class="edit-button" id="editEmergency">＋ Add contact</button>
+        <button class="delete-button" id="deleteEmergency" type="button" hidden>Delete contact</button>
+      </article>
+
+      <article class="contact-card doctor">
+        <div class="card-heading"><span class="kind-icon">✿</span><span class="kind-label">DOCTOR OR CLINIC</span></div>
+        <h2 id="doctorName">Doctor or clinic not added</h2>
+        <p id="doctorDetail" class="muted">Add your doctor’s or clinic’s contact details.</p>
+        <a class="call-button disabled" id="doctorCall" href="#" aria-disabled="true">☎ Call clinic</a>
+        <button class="edit-button" id="editDoctor">＋ Add doctor / clinic</button>
+        <button class="delete-button" id="deleteDoctor" type="button" hidden>Delete contact</button>
+      </article>
+    </section>
+
+    <section class="card contact-form-card" id="formCard">
+      <div class="form-heading"><div><p class="eyebrow">CONTACT DETAILS</p><h2 id="formTitle">Add a contact</h2></div><span class="form-emoji">📞</span></div>
+      <p class="contact-status" id="contactStatus" role="status" aria-live="polite"></p>
+      <div class="contact-tabs">
+        <button class="tab active" data-type="emergency">Trusted person</button>
+        <button class="tab" data-type="doctor">Doctor / clinic</button>
+      </div>
+      <form id="contactForm">
+        <input type="hidden" id="contactType" value="emergency">
+        <label for="contactName">Name</label><input id="contactName" required maxlength="70" placeholder="Enter name">
+        <label for="relationship">Relationship or clinic</label><input id="relationship" maxlength="80" placeholder="For example, sister or City Clinic">
+        <label for="phone">Phone number</label><input id="phone" type="tel" required maxlength="30" placeholder="+91 98765 43210">
+        <button class="save-button" type="submit">Save contact</button>
+      </form>
+    </section>
+
+    <aside class="privacy-note"><strong>Your saved contacts</strong><p>Your contacts appear here after you save them. Call buttons open your device’s phone app; calls and messages are not sent automatically.</p></aside>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

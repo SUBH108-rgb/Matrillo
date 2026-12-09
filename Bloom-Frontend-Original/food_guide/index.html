@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Guide | Matrillo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
+  <script src="script.js" defer></script>
+  <script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../Dashboard/index.html"><span>✿</span> Matrillo</a>
+      <a class="back-link" href="../Dashboard/index.html">← Back to dashboard</a>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR CARE · FOOD GUIDE</p>
+      <h1>Pregnancy food guide</h1>
+      <p class="muted">Add the guidance you want your website to show, organized by pregnancy month.</p>
+    </section>
+
+    <section class="toolbar">
+      <label for="monthFilter">Show month</label>
+      <select id="monthFilter">
+        <option value="all">All months</option>
+        <option value="1">Month 1</option>
+        <option value="2">Month 2</option>
+        <option value="3">Month 3</option>
+        <option value="4">Month 4</option>
+        <option value="5">Month 5</option>
+        <option value="6">Month 6</option>
+        <option value="7">Month 7</option>
+        <option value="8">Month 8</option>
+        <option value="9">Month 9</option>
+      </select>
+      <button class="add-button" id="openForm">＋ Add food guidance</button>
+    </section>
+
+    <section class="entry-list" id="entryList"></section>
+
+    <aside class="notice">
+      <span class="notice-icon">ⓘ</span>
+      <div>
+        <strong>Your content, entered manually</strong>
+        <p>Add the food guidance you choose to include. Have pregnancy health content reviewed by a qualified clinician before publishing.</p>
+      </div>
+    </aside>
+    <p class="storage-note">Your saved entries appear here. Food guidance is general information; check with a qualified clinician before changing your care.</p>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <form class="modal" id="guidanceForm">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">MANAGE FOOD GUIDE</p>
+          <h2>Add guidance</h2>
+        </div>
+        <button class="close-button" type="button" id="closeForm" aria-label="Close">×</button>
+      </div>
+
+      <label for="month">Pregnancy month</label>
+      <select id="month" required>
+        <option value="">Choose a month</option>
+        <option value="1">Month 1</option>
+        <option value="2">Month 2</option>
+        <option value="3">Month 3</option>
+        <option value="4">Month 4</option>
+        <option value="5">Month 5</option>
+        <option value="6">Month 6</option>
+        <option value="7">Month 7</option>
+        <option value="8">Month 8</option>
+        <option value="9">Month 9</option>
+      </select>
+
+      <label for="category">Type of note</label>
+      <select id="category">
+        <option>Food to include</option>
+        <option>Limit or ask your doctor</option>
+        <option>Food to avoid</option>
+        <option>General note</option>
+      </select>
+
+      <label for="title">Food or topic</label>
+      <input id="title" required maxlength="80" placeholder="Enter a food or topic">
+
+      <label for="details">Your guidance</label>
+      <textarea id="details" required maxlength="500" placeholder="Write the information you want to show"></textarea>
+
+      <label for="source">Source or reviewer (optional)</label>
+      <input id="source" maxlength="120" placeholder="Add a link, source name or reviewer">
+
+      <button class="save-button" type="submit">Save to guide</button>
+    </form>
+  </div>
+</body>
+</html>

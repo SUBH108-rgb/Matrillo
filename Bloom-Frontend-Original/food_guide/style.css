@@ -1,0 +1,54 @@
+:root{--green:#315c4d;--ink:#263b35;--muted:#748078;--page:#f7f6f1;--line:#e7e9e2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1030px;margin:auto;padding:24px clamp(16px,4vw,42px) 50px}
+.topbar,.brand,.back-link,.toolbar,.notice,.modal-head{display:flex;align-items:center}
+.topbar,.modal-head{justify-content:space-between;gap:14px}
+.topbar{margin-bottom:38px}
+.brand{gap:8px;color:var(--green);text-decoration:none;font-size:21px;font-weight:700}
+.brand span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--green);color:white}
+.back-link{color:var(--green);font-size:13px;text-decoration:none}
+.intro{margin-bottom:22px}
+.eyebrow{margin:0 0 6px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px}
+h1{margin:0;font-size:clamp(27px,4vw,36px);letter-spacing:-1px}
+h2{margin:0;font-size:18px}
+.muted{color:var(--muted)}
+.intro .muted{margin:8px 0 0}
+.toolbar{gap:10px;margin-bottom:15px;padding:14px;border:1px solid var(--line);border-radius:14px;background:white}
+.toolbar label{font-size:12px;font-weight:700}
+.toolbar select{min-width:145px}
+select,input,textarea{padding:10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:white}
+.add-button,.save-button{margin-left:auto;padding:10px 14px;border:0;border-radius:10px;background:var(--green);color:white;font-size:12px;font-weight:700}
+.entry-list{display:grid;gap:11px}
+.guidance-card{padding:18px;border:1px solid var(--line);border-radius:15px;background:white;box-shadow:0 8px 22px #263b3508}
+.guidance-top{display:flex;align-items:flex-start;gap:12px}
+.food-icon{display:grid;flex:0 0 40px;place-items:center;width:40px;height:40px;border-radius:12px;background:#edf3ed;color:var(--green);font-size:19px}
+.guidance-body{flex:1}
+.guidance-body h2{font-size:16px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px}
+.badge{padding:4px 8px;border-radius:8px;background:#f2f0f8;color:#625b7a;font-size:10px;font-weight:700}
+.badge.month{background:#eaf1eb;color:var(--green)}
+.guidance-body p{margin:6px 0 0;color:#5e6b63;font-size:13px;white-space:pre-wrap}
+.source{margin-top:9px;color:var(--muted);font-size:10px}
+.delete-button{border:0;border-radius:8px;padding:7px 9px;background:#faf0ec;color:#99583f;font-size:11px}
+.empty{padding:40px 22px;border:1px dashed #cbd6cd;border-radius:15px;background:#fff;text-align:center}
+.empty-icon{font-size:27px}.empty h2{margin:8px 0 5px}.empty p{margin:0;color:var(--muted);font-size:12px}
+.notice{gap:12px;margin-top:16px;padding:15px;border-radius:14px;background:#edf3ed}
+.notice-icon{color:var(--green);font-size:18px}
+.notice strong{font-size:13px}.notice p{margin:3px 0 0;color:#68776f;font-size:12px}
+.storage-note{color:#87928a;font-size:10px;text-align:center}
+.modal-backdrop{position:fixed;inset:0;z-index:3;display:none;align-items:center;justify-content:center;padding:16px;background:#14251f77}
+.modal-backdrop.open{display:flex}
+.modal{width:min(460px,100%);max-height:92vh;overflow:auto;padding:22px;border-radius:17px;background:white}
+.modal-head{margin-bottom:14px}
+.close-button{width:34px;height:34px;border:0;border-radius:9px;background:#f2f3ef;font-size:19px}
+.modal label{display:block;margin:11px 0 5px;font-size:12px;font-weight:700}
+.modal input,.modal select,.modal textarea{width:100%}
+.modal textarea{min-height:95px;resize:vertical}
+.save-button{width:100%;margin-top:16px}
+@media(max-width:600px){.page{padding:17px 13px 35px}.topbar{margin-bottom:29px}.toolbar{align-items:stretch;flex-direction:column}.toolbar select,.add-button{width:100%}.add-button{margin:0}.guidance-card{padding:14px}.delete-button{font-size:10px}}
+
+/* Keep the site clear of popup toast messages. */
+.toast,.toast.show{display:none!important}

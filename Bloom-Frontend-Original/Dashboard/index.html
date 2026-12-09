@@ -100,6 +100,7 @@
 
   <div class="modal-backdrop" id="symptomModal"><form class="modal" id="symptomForm"><div class="modal-title"><div><p class="eyebrow">MATRILLO JOURNAL</p><h2 data-i18n="logSymptom">Log a symptom</h2></div><button type="button" class="close-button" id="closeModal" aria-label="Close">×</button></div>
     <label for="symptomName" data-i18n="whatNotice">What did you notice?</label><select id="symptomName"><option>Lower back ache</option><option>Nausea</option><option>Headache</option><option>Heartburn</option><option>Swelling</option><option>Other</option></select>
+    <div id="customSymptomField" class="hidden"><label for="customSymptomName">Enter the symptom</label><input id="customSymptomName" type="text" maxlength="120" placeholder="Enter the symptom"></div>
     <label for="startedAt" data-i18n="whenStart">When did it start?</label><input id="startedAt" type="datetime-local" required>
     <label for="intensity" data-i18n="intensity">How intense was it?</label><select id="intensity"><option>Mild</option><option>Medium</option><option>Severe</option></select>
     <label for="symptomNotes" data-i18n="notesOptional">Notes (optional)</label><textarea id="symptomNotes" placeholder="Anything you’d like to remember?"></textarea><button class="primary-button full-button" type="submit" data-i18n="saveSymptom">Save symptom entry</button><p class="small-note" data-i18n="symptomDisclaimer">This log helps you keep track. It does not diagnose symptoms.</p></form></div>

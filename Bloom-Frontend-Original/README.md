@@ -14,7 +14,7 @@ The frontend does not use React or a separate build step. No frontend `.env` fil
 - `syptoms/` — symptom journal
 - `food_guide/` — patient food-guide entries
 - `contacts/` — trusted-person and clinic contacts
-- `family/` — family sharing and patient-to-family invite flow
+- `family/` — family sharing, sharing preferences and family/doctor invite flows
 - `doctor/` — doctor sharing, patient summary and private doctor notes
 
 These pages call the Express API under `/api`. The active session is stored in an HTTP-only cookie, so the backend must be running at the same origin for normal local and deployed use.
@@ -42,6 +42,8 @@ Edit `Backend-Production\.env` and set:
 - `MONGO_URI` — required MongoDB or MongoDB Atlas connection string
 - `JWT_SECRET` — required private random value of at least 32 characters
 - `CLIENT_ORIGIN=http://127.0.0.1:8000` — recommended for local same-origin use
+- Twilio variables — only required for real SMS OTP delivery
+- `DEV_OTP_CODE` — optional fixed code for local OTP testing only
 
 Then start it:
 
@@ -49,16 +51,21 @@ Then start it:
 npm start
 ```
 
-Open `http://127.0.0.1:8000/`. A health check is available at `http://127.0.0.1:8000/api/health`.
+Open `http://127.0.0.1:8000/`. The root redirects to the welcome page.
 
-The launcher can perform these checks and open the browser:
+Confirm the API from PowerShell:
 
 ```powershell
-cd "..\Bloom-Frontend-Original"
-& ".\Start Bloom.bat"
+Invoke-RestMethod "http://127.0.0.1:8000/api/health"
 ```
 
-Alternatively, double-click `Start Bloom.bat` in File Explorer.
+The launcher can perform the backend checks and open the browser. From the project root:
+
+```powershell
+& ".\Bloom-Frontend-Original\Start Bloom.bat"
+```
+
+You can also double-click `Start Bloom.bat` in File Explorer.
 
 Full MongoDB Atlas, Twilio OTP, environment-variable and deployment instructions are in [Backend-Production/README.md](../Backend-Production/README.md).
 

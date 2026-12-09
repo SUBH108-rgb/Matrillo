@@ -2,6 +2,9 @@
 const messageBox = document.querySelector("#messageBox");
 const symptomModal = document.querySelector("#symptomModal");
 const symptomForm = document.querySelector("#symptomForm");
+const symptomNameInput = document.querySelector("#symptomName");
+const customSymptomField = document.querySelector("#customSymptomField");
+const customSymptomInput = document.querySelector("#customSymptomName");
 const startTimeInput = document.querySelector("#startedAt");
 const profileModal = document.querySelector("#profileModal");
 const quickProfileForm = document.querySelector("#quickProfileForm");
@@ -381,11 +384,22 @@ function displayDoctor(contacts) {
   });
 }
 // Symptom form kholte waqt abhi ka time bhar dete hain.
+function syncCustomSymptomField() {
+  const isOther = symptomNameInput.value === "Other";
+  customSymptomField.classList.toggle("hidden", !isOther);
+  customSymptomInput.required = isOther;
+  if (!isOther) {
+    customSymptomInput.value = "";
+    customSymptomInput.setCustomValidity("");
+  }
+}
+
 function openSymptomForm() {
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
 
   startTimeInput.value = now.toISOString().slice(0, 16);
+  syncCustomSymptomField();
   symptomModal.classList.add("open");
 }
 
@@ -407,12 +421,33 @@ symptomModal.addEventListener("click", function (event) {
   }
 });
 
+symptomNameInput.addEventListener("change", syncCustomSymptomField);
+customSymptomInput.addEventListener("input", function () {
+  customSymptomInput.setCustomValidity("");
+});
+symptomForm.addEventListener("reset", function () {
+  customSymptomInput.required = false;
+  customSymptomInput.setCustomValidity("");
+  customSymptomField.classList.add("hidden");
+});
+
 // Dashboard ke symptom form se entry backend mein save hoti hai.
 symptomForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
+  const selectedSymptom = symptomNameInput.value;
+  const customSymptom = customSymptomInput.value.trim().slice(0, 120);
+  const symptomName = selectedSymptom === "Other" ? customSymptom : selectedSymptom;
+
+  if (selectedSymptom === "Other" && !symptomName) {
+    customSymptomInput.setCustomValidity("Enter the symptom.");
+    customSymptomInput.reportValidity();
+    return;
+  }
+  customSymptomInput.setCustomValidity("");
+
   const newEntry = {
-    name: document.querySelector("#symptomName").value,
+    name: symptomName,
     started_at: startTimeInput.value,
     intensity: document.querySelector("#intensity").value,
     notes: document.querySelector("#symptomNotes").value.trim()
@@ -434,6 +469,7 @@ symptomForm.addEventListener("submit", async function (event) {
     symptoms.unshift(savedEntry);
     displayLatestSymptom();
     symptomForm.reset();
+    syncCustomSymptomField();
     symptomModal.classList.remove("open");
 
     showMessage("Symptom save ho gaya.");

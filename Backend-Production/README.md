@@ -23,23 +23,29 @@ The frontend currently provides:
 - Optional custom reminder audio
 - Family sharing and doctor sharing with patient-created invite codes
 - Doctor account notes
+- Patient prescription uploads
+- Separate patient inbox pages for family messages and doctor messages
 
 The server supports real persistence for these features. Browser reminders and notifications only operate while a relevant page is open and the browser permits notifications; the server does not send background push or SMS reminders.
 
-## Project folders
+## Repository structure
 
-The project is intended to keep these folders as siblings:
+This map shows the real repository folders and the main app pages (it leaves out individual source files and images). The frontend folder still has the historical name `Bloom-Frontend-Original`; it contains the Matrillo website pages. The current MongoDB server is `Backend-Production`.
 
 ```text
-Matrillo Project Files/
+Matrillo/ (GitHub repository root)
+├── BACKEND-README.txt
+├── FRONTEND-README.txt
 ├── Backend-Production/
 │   ├── server.js
 │   ├── package.json
+│   ├── package-lock.json
 │   ├── .env.example
 │   ├── .gitignore
+│   ├── README.md
 │   └── src/
 │       ├── app.js
-│       ├── config/db.js
+│       ├── config/
 │       ├── controllers/
 │       ├── middleware/
 │       ├── models/
@@ -48,20 +54,30 @@ Matrillo Project Files/
 │       └── utils/
 ├── Bloom-Frontend-Original/
 │   ├── index.html
-│   ├── welcome/
-│   ├── login/
-│   ├── Dashboard/
-│   ├── profile_setting/
-│   ├── Medicine_schedule/
-│   ├── syptoms/
-│   ├── food_guide/
-│   ├── contacts/
-│   ├── family/
-│   ├── doctor/
+│   ├── welcome/                 # Welcome page
+│   ├── login/                   # Sign in, sign up and password reset
+│   ├── Dashboard/               # Patient dashboard
+│   ├── profile_setting/         # Profile and preferences
+│   ├── Medicine_schedule/       # Medicines, dose history and reminders
+│   ├── syptoms/                 # Symptom journal (folder spelling as stored)
+│   ├── food_guide/              # Food guide
+│   ├── contacts/                # Patient contacts
+│   ├── family/                  # Patient sharing controls
+│   ├── doctor/                  # Doctor view and notes
+│   ├── prescriptions/           # Patient prescription files
+│   ├── family_messages/         # Messages sent by family
+│   ├── doctor_messages/         # Messages sent by doctor
+│   ├── care_messages/           # Old inbox URL; redirects to prescriptions/
+│   ├── care-communication.js   # Message and prescription page behavior
+│   ├── care-communication.css  # Shared message page styles
+│   ├── patient-inbox.js        # Patient inbox page behavior
 │   ├── bloom-shared.css
-│   └── bloom-shared.js
+│   ├── bloom-shared.js
+│   └── Backend/                 # Legacy JSON demo; not used by the MongoDB app
 └── render.yaml
 ```
+
+Open the actual pages directly: [Prescriptions](../Bloom-Frontend-Original/prescriptions/index.html), [Family messages](../Bloom-Frontend-Original/family_messages/index.html), and [Doctor messages](../Bloom-Frontend-Original/doctor_messages/index.html). `care_messages/index.html` is kept for old links and redirects to Prescriptions.
 
 Important backend files:
 
@@ -82,7 +98,7 @@ Use Node.js 20 or newer.
 1. Open PowerShell and move to the project root.
 
    ```powershell
-   cd "C:\Users\<your-user-name>\Downloads\Matrillo Project Files"
+   cd "<path-to-your-Matrillo-project>"
    ```
 
 2. Keep `Backend-Production` and `Bloom-Frontend-Original` beside each other.

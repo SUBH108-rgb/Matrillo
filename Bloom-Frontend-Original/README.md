@@ -16,6 +16,10 @@ The frontend does not use React or a separate build step. No frontend `.env` fil
 - `contacts/` — trusted-person and clinic contacts
 - `family/` — family sharing, sharing preferences and family/doctor invite flows
 - `doctor/` — doctor sharing, patient summary and private doctor notes
+- `prescriptions/` — patient prescription upload and saved prescription list
+- `family_messages/` — patient page for messages sent by a connected family member
+- `doctor_messages/` — patient page for messages sent by a connected doctor
+- `care_messages/` — compatibility redirect to `prescriptions/` for older links
 
 These pages call the Express API under `/api`. The active session is stored in an HTTP-only cookie, so the backend must be running at the same origin for normal local and deployed use.
 
@@ -23,6 +27,7 @@ These pages call the Express API under `/api`. The active session is stored in a
 
 - `index.html` redirects to `welcome/index.html`.
 - `bloom-shared.css` and `bloom-shared.js` contain shared UI/styling behavior.
+- `care-communication.js` and `care-communication.css` support prescription and message pages; `patient-inbox.js` loads the patient inbox pages.
 - Each feature folder contains that page's HTML, CSS and JavaScript.
 - The startup batch file checks the backend setup, waits for `/api/health`, and opens the website at port 8000.
 - `Backend/` is a legacy JSON-file demo server. It is not the maintained MongoDB backend.
@@ -59,13 +64,7 @@ Confirm the API from PowerShell:
 Invoke-RestMethod "http://127.0.0.1:8000/api/health"
 ```
 
-The launcher can perform the backend checks and open the browser. From the project root:
-
-```powershell
-Run the startup batch file from File Explorer after setup.
-```
-
-You can also run the startup batch file from File Explorer.
+After setup, run `Bloom-Frontend-Original/Start Bloom.bat` from File Explorer. It checks the backend, starts it when needed, and opens the website.
 
 Full MongoDB Atlas, Twilio OTP, environment-variable and deployment instructions are in [Backend-Production/README.md](../Backend-Production/README.md).
 

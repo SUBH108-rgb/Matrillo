@@ -6,6 +6,8 @@
   <title>Family View | Matrillo</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../bloom-shared.css">
+  <link rel="stylesheet" href="../care-communication.css">
+  <script src="../care-communication.js" defer></script>
   <script src="script.js" defer></script>
   <script src="../bloom-shared.js" defer></script>
 </head>
@@ -35,59 +37,58 @@
 
     <div class="layout" id="patientLayout">
       <section class="card preferences">
-        <p class="eyebrow">PATIENT CONTROLS SHARING</p>
-        <h2>What would you like to share?</h2>
-        <p class="muted">Only selected information will be visible to the connected family account.</p>
-
-        <label class="choice">
-          <span class="choice-copy"><strong>Pregnancy week</strong><small>Share the current week</small></span>
-          <input type="checkbox" data-share="week"><span class="switch"></span>
-        </label>
-
-        <label class="choice">
-          <span class="choice-copy"><strong>Medicine reminders</strong><small>Share today’s medicine schedule and recorded taken/skipped history</small></span>
-          <input type="checkbox" data-share="medicine"><span class="switch"></span>
-        </label>
-
-        <label class="choice">
-          <span class="choice-copy"><strong>Symptom summary</strong><small>Share up to three recent symptom entries</small></span>
-          <input type="checkbox" data-share="symptoms"><span class="switch"></span>
-        </label>
-
-        <label class="choice">
-          <span class="choice-copy"><strong>Saved contacts</strong><small>Share saved doctor, clinic, and trusted-person contacts</small></span>
-          <input type="checkbox" data-share="doctor"><span class="switch"></span>
-        </label>
-
-        <button class="save-button" id="savePreferences" type="button">Save sharing choices</button>
+        <p class="eyebrow">FAMILY MEMBER ACCESS</p>
+        <h2>What may your family member see?</h2>
+        <p class="muted">These choices apply only to the family account connected with its invite code.</p>
+        <label class="choice"><span class="choice-copy"><strong>Pregnancy week</strong><small>Share the current week</small></span><input type="checkbox" data-audience="family" data-share="pregnancy"><span class="switch"></span></label>
+        <label class="choice"><span class="choice-copy"><strong>Medicine reminders</strong><small>Share today's schedule and taken/skipped history</small></span><input type="checkbox" data-audience="family" data-share="medicines"><span class="switch"></span></label>
+        <label class="choice"><span class="choice-copy"><strong>Symptom summary</strong><small>Share up to three recent entries</small></span><input type="checkbox" data-audience="family" data-share="symptoms"><span class="switch"></span></label>
+        <label class="choice"><span class="choice-copy"><strong>Saved contacts</strong><small>Share doctor, clinic, and trusted-person contacts</small></span><input type="checkbox" data-audience="family" data-share="contacts"><span class="switch"></span></label>
+        <button class="save-button" id="saveFamilyPreferences" type="button">Save family choices</button>
         <button class="save-button secondary" id="createInvite" type="button">Create family invite code</button>
-        <button class="save-button secondary" id="createDoctorInvite" type="button">Create doctor invite code</button>
-        <p id="inviteResult" class="muted" aria-live="polite"></p>
         <button class="save-button secondary" id="revokeFamily" type="button">Revoke family access</button>
       </section>
 
-      <section class="card preview">
-        <p class="eyebrow">YOUR PREVIEW</p>
-        <h2>Selected information</h2>
-        <div class="preview-list">
-          <div class="preview-item" data-preview="week"><span>🌱</span><div><strong>Pregnancy progress</strong><small id="weekText">Not added</small></div></div>
-          <div class="preview-item" data-preview="medicine"><span>◷</span><div><strong>Medicine reminders</strong><small id="medicineText">Not added</small></div></div>
-          <div class="preview-item" data-preview="symptoms"><span>♡</span><div><strong>Symptom summary</strong><small id="symptomText">Not added</small></div></div>
-          <div class="preview-item" data-preview="doctor"><span>✚</span><div><strong>Shared contacts</strong><small id="doctorText">Not added</small></div></div>
-        </div>
-        <p id="previewEmpty" class="muted">You have not selected anything to share.</p>
+      <section class="card preferences">
+        <p class="eyebrow">DOCTOR ACCESS</p>
+        <h2>What may your doctor see?</h2>
+        <p class="muted">These choices are separate from family access and apply only to the connected doctor account.</p>
+        <label class="choice"><span class="choice-copy"><strong>Pregnancy week</strong><small>Share the current week</small></span><input type="checkbox" data-audience="doctor" data-share="pregnancy"><span class="switch"></span></label>
+        <label class="choice"><span class="choice-copy"><strong>Recorded medicine history (past 90 days)</strong><small>Share Taken/Skipped records only; today’s dose status stays private</small></span><input type="checkbox" data-audience="doctor" data-share="medicines"><span class="switch"></span></label>
+        <label class="choice"><span class="choice-copy"><strong>Symptom summary</strong><small>Share up to three recent entries</small></span><input type="checkbox" data-audience="doctor" data-share="symptoms"><span class="switch"></span></label>
+        <label class="choice"><span class="choice-copy"><strong>Saved contacts</strong><small>Share doctor, clinic, and trusted-person contacts</small></span><input type="checkbox" data-audience="doctor" data-share="contacts"><span class="switch"></span></label>
+        <button class="save-button" id="saveDoctorPreferences" type="button">Save doctor choices</button>
+        <button class="save-button secondary" id="createDoctorInvite" type="button">Create doctor invite code</button>
+        <button class="save-button secondary" id="revokeDoctor" type="button">Revoke doctor access</button>
       </section>
     </div>
+    <p id="inviteResult" class="muted" aria-live="polite"></p>
 
     <section class="card" id="sharedCard" hidden>
       <p class="eyebrow">SHARED WITH YOU</p>
       <h2 id="sharedHeading">Patient information</h2>
+      <button class="save-button secondary" id="refreshShared" type="button">Refresh medicine status</button>
+      <p id="sharedUpdated" class="muted" aria-live="polite"></p>
       <div id="sharedInfo"></div>
+      <div class="care-panel">
+        <h3>Send a note or photo to the patient</h3>
+        <p class="muted">You can send a message or attach a PDF/image. The patient can see it in Prescriptions &amp; messages.</p>
+        <form data-care-form data-kind="message" class="care-form">
+          <label for="familyCareText">Message (optional if you attach a file)</label>
+          <textarea id="familyCareText" maxlength="1000" placeholder="Write a message for the patient"></textarea>
+          <label for="familyCareFile">Photo or document (optional)</label>
+          <input id="familyCareFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp">
+          <small>PDF, JPG, PNG, or WebP · up to 5 MB</small>
+          <button type="submit">Send to patient</button>
+          <p data-care-status role="status" aria-live="polite"></p>
+        </form>
+        <h3>Your sent messages</h3><div data-care-list="sent" class="care-message-list"></div>
+      </div>
     </section>
 
     <aside class="note">
       <strong>Sharing information</strong>
-      <p>Invite codes expire after 24 hours. Share them only with someone you trust. Connected accounts can see only the information you choose to share.</p>
+      <p>Invite codes expire after 24 hours. Share them only with someone you trust. Family and doctor access can be changed or revoked separately. Each sees only its selected information.</p>
     </aside>
   </main>
 

@@ -6,6 +6,8 @@
   <title>Doctor View | Matrillo</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../bloom-shared.css">
+  <link rel="stylesheet" href="../care-communication.css">
+  <script src="../care-communication.js" defer></script>
   <script src="script.js" defer></script>
   <script src="../bloom-shared.js" defer></script>
 </head>
@@ -39,11 +41,14 @@
       <div class="patient-avatar">A</div>
       <div class="patient-details"><p class="eyebrow">PATIENT PROFILE</p><h2>Patient information</h2><p>Details shared by the patient will appear here.</p></div>
       <div class="profile-chip">Patient-entered details</div>
+      <button type="button" id="refreshDoctorView" class="refresh-button">Refresh shared status</button>
+      <button type="button" id="printDoctorView" class="refresh-button">Print patient summary</button>
+      <p id="doctorUpdated" class="small-note" aria-live="polite"></p>
     </section>
 
     <div class="dashboard-grid" id="doctorDashboardGrid" hidden>
       <section class="card">
-        <div class="section-heading"><div><p class="eyebrow">MEDICINE TRACKER</p><h2>Recent dose status</h2></div><span class="section-icon mint">◷</span></div>
+        <div class="section-heading"><div><p class="eyebrow">MEDICINE TRACKER</p><h2>Medicine history (past 90 days)</h2></div><span class="section-icon mint">◷</span></div>
         <div id="medicineList" class="medicine-list"></div>
         <p class="small-note">The patient records each dose as taken or skipped.</p>
       </section>
@@ -60,6 +65,19 @@
         <a class="contact-link" id="clinicCall" href="#" aria-disabled="true">☎ Call clinic</a>
       </section>
 
+      <section class="card care-panel">
+        <div class="section-heading"><div><p class="eyebrow">CARE MESSAGE</p><h2>Send a message or file to the patient</h2></div></div>
+        <form data-care-form data-kind="message" class="care-form">
+          <label for="doctorCareText">Message (optional if you attach a file)</label>
+          <textarea id="doctorCareText" maxlength="1000" placeholder="Write a message for the patient"></textarea>
+          <label for="doctorCareFile">Photo or document (optional)</label>
+          <input id="doctorCareFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp">
+          <small>PDF, JPG, PNG, or WebP · up to 5 MB</small>
+          <button type="submit">Send to patient</button>
+          <p data-care-status role="status" aria-live="polite"></p>
+        </form>
+        <h3>Your sent messages</h3><div data-care-list="sent" class="care-message-list"></div>
+      </section>
       <section class="card">
         <div class="section-heading"><div><p class="eyebrow">RECORD NOTES</p><h2>Clinician notes</h2></div><span class="section-icon yellow">✎</span></div>
         <p class="muted note-text">Notes are saved privately to this signed-in doctor account in MongoDB. They are not a medical record.</p>

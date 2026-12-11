@@ -1,10 +1,16 @@
-// Each sharing category defaults to off until the patient chooses otherwise.
+// Each sharing category defaults to off for both family and doctor accounts.
 const mongoose = require("mongoose");
+const choices = {
+  pregnancy: { type: Boolean, default: false },
+  medicines: { type: Boolean, default: false },
+  symptoms: { type: Boolean, default: false },
+  contacts: { type: Boolean, default: false }
+};
 const schema = new mongoose.Schema({
-  // Patient whose information can be shared with connected accounts.
   patient: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
-  // These switches separately allow sharing the profile, pregnancy, medicines,
-  // symptoms and contacts sections with a connected family member or doctor.
+  family: { type: new mongoose.Schema(choices, { _id: false }), default: () => ({}) },
+  doctor: { type: new mongoose.Schema(choices, { _id: false }), default: () => ({}) },
+  // Legacy fields remain readable so existing family choices are preserved during upgrade.
   profile: { type: Boolean, default: false },
   pregnancy: { type: Boolean, default: false },
   medicines: { type: Boolean, default: false },

@@ -69,3 +69,6 @@ h3{margin:0;font-size:13px}
 
 /* Keep the site clear of popup toast messages. */
 .toast,.toast.show{display:none!important}
+
+.refresh-button{margin:8px 8px 0 0;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--green);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+@media print{.bloom-sidebar,.bloom-mobile-nav,.topbar button,.doctor-connect,#printDoctorView,#refreshDoctorView{display:none!important}.page{max-width:none;padding:0}.dashboard-grid{display:grid!important;grid-template-columns:1fr 1fr}.card,.patient-card{box-shadow:none;break-inside:avoid}body{background:#fff}}

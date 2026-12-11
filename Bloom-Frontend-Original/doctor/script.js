@@ -39,7 +39,7 @@ function formatDoseDate(value) {
 }
 
 async function requestJson(url, options) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, { cache: "no-store", credentials: "same-origin", ...options });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "Request poori nahi hui.");
   return result;
@@ -62,7 +62,9 @@ function showMedicines(summary) {
 
   const summaryRow = document.createElement("p");
   summaryRow.className = "small-note";
-  summaryRow.textContent = summary.count + " medicine(s); " + summary.takenToday + " of " + summary.dosesToday + " doses marked taken today.";
+  summaryRow.textContent = summary.historyOnly
+    ? "Recorded Taken/Skipped entries from the past " + (summary.historyDays || 90) + " days. Today's status is not shown here."
+    : summary.count + " medicine(s); " + summary.takenToday + " of " + summary.dosesToday + " doses marked taken today.";
   medicineBox.append(summaryRow);
 
   const statusLabels = { taken: "Taken", skip: "Skipped", pending: "Pending" };
@@ -78,31 +80,24 @@ function showMedicines(summary) {
     title.textContent = medicine.name + (medicine.dose ? " (" + medicine.dose + ")" : "");
     info.append(title);
 
-    (medicine.doses || []).forEach(function (dose) {
-      const detail = document.createElement("small");
-      detail.textContent = "Today " + dose.time + " — " + (statusLabels[dose.status] || "Pending");
-      info.append(detail);
-    });
-
-    if (!medicine.doses || !medicine.doses.length) {
-      const detail = document.createElement("small");
-      detail.textContent = "No reminder time set";
-      info.append(detail);
-    }
-
     (medicine.history || []).forEach(function (dose) {
       const detail = document.createElement("small");
       detail.textContent = formatDoseDate(dose.date) + " · " + dose.time + " — " + (dose.status === "taken" ? "Taken" : "Skipped");
       info.append(detail);
     });
 
+    if (!(medicine.history || []).length) {
+      const detail = document.createElement("small");
+      detail.textContent = "No Taken/Skipped entries recorded in the past 90 days.";
+      info.append(detail);
+    }
     row.append(icon, info);
     medicineBox.append(row);
   });
 
   const note = document.createElement("p");
   note.className = "small-note";
-  note.textContent = "History shows doses explicitly marked Taken or Skip. Unrecorded doses cannot be confirmed as missed.";
+  note.textContent = "Past 90 days of patient-marked Taken and Skipped entries are shown. Not marked does not confirm whether a dose was taken.";
   medicineBox.append(note);
 }
 
@@ -168,6 +163,8 @@ function showSharedDetails(shared) {
   showMedicines(shared.medicines);
   showSymptoms(shared.symptoms);
   showClinic(shared.doctor);
+  document.querySelector("#doctorUpdated").textContent = "Status refreshed: " + new Date().toLocaleTimeString();
+  if (window.loadCareMessages) window.loadCareMessages();
 }
 
 async function loadDoctorView() {
@@ -241,5 +238,23 @@ document.querySelector("#doctorNoteForm").addEventListener("submit", async funct
   } catch (error) { savedNote.textContent = error.message; }
 });
 
-loadDoctorView();
-loadDoctorNote();
+document.querySelector("#refreshDoctorView").addEventListener("click", loadDoctorView);
+document.querySelector("#printDoctorView").addEventListener("click", function () { window.print(); });
+
+async function startDoctorPage() {
+  try {
+    const account = await requestJson("/api/auth/me");
+    if (!account.user || account.user.role !== "doctor") {
+      window.location.replace("../family/index.html");
+      return;
+    }
+    await loadDoctorView();
+    await loadDoctorNote();
+    setInterval(function () {
+      if (!document.hidden && !dashboardGrid.hidden) loadDoctorView();
+    }, 30000);
+  } catch (error) {
+    window.location.replace("../login/index.html");
+  }
+}
+startDoctorPage();

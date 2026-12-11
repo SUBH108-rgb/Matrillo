@@ -11,67 +11,48 @@ function hashInviteCode(code) {
   return crypto.createHash("sha256").update(code).digest("hex");
 }
 
-// Keep the older field names in the response because the existing family page uses them.
-// Return the patient's current family-sharing switches.
-exports.preferencesGet = asyncHandler(async (req, res) => {
-  const preferences = await Sharing.findOne({ patient: req.user.id }).lean();
-  const saved = preferences || {};
+// Read both audiences separately. Old saved fields are treated as family choices only.
+function normalizedChoices(saved, audience) {
+  const nested = saved[audience] || {};
+  const legacy = audience === "family";
+  return {
+    pregnancy: typeof nested.pregnancy === "boolean" ? nested.pregnancy : (legacy && saved.pregnancy === true),
+    medicines: typeof nested.medicines === "boolean" ? nested.medicines : (legacy && saved.medicines === true),
+    symptoms: typeof nested.symptoms === "boolean" ? nested.symptoms : (legacy && saved.symptoms === true),
+    contacts: typeof nested.contacts === "boolean" ? nested.contacts : (legacy && saved.contacts === true)
+  };
+}
 
+exports.preferencesGet = asyncHandler(async (req, res) => {
+  const saved = await Sharing.findOne({ patient: req.user.id }).lean() || {};
+  const family = normalizedChoices(saved, "family");
+  const doctor = normalizedChoices(saved, "doctor");
   res.json({
-    profile: saved.profile === true,
-    pregnancy: saved.pregnancy === true,
-    medicines: saved.medicines === true,
-    symptoms: saved.symptoms === true,
-    contacts: saved.contacts === true,
-    week: saved.pregnancy === true,
-    medicine: saved.medicines === true,
-    doctor: saved.contacts === true
+    family: { ...family, week: family.pregnancy, medicine: family.medicines, doctor: family.contacts },
+    doctor: { ...doctor, week: doctor.pregnancy, medicine: doctor.medicines, doctor: doctor.contacts }
   });
 });
 
-// Save the patient's choices, leaving every unselected section off.
+// Save one audience's switches without changing the other audience's choices.
 exports.preferencesSave = asyncHandler(async (req, res) => {
-  const fields = ["profile", "pregnancy", "medicines", "symptoms", "contacts"];
-  const update = {};
-
+  const audience = req.body.audience;
+  if (!["family", "doctor"].includes(audience)) throw new AppError("Choose family or doctor sharing settings.", 400);
+  const aliases = { week: "pregnancy", medicine: "medicines", doctor: "contacts" };
+  const fields = ["pregnancy", "medicines", "symptoms", "contacts", ...Object.keys(aliases)];
+  const changes = {};
   for (const field of fields) {
     if (req.body[field] === undefined) continue;
-    if (typeof req.body[field] !== "boolean") {
-      throw new AppError(`The ${field} sharing permission must be true or false.`, 400);
-    }
-    update[field] = req.body[field];
+    if (typeof req.body[field] !== "boolean") throw new AppError(`The ${field} sharing permission must be true or false.`, 400);
+    changes[`${audience}.${aliases[field] || field}`] = req.body[field];
   }
+  if (!Object.keys(changes).length) throw new AppError("No sharing choices were provided.", 400);
 
-  // Accept the old frontend names while storing the current field names.
-  const aliases = [
-    ["week", "pregnancy"],
-    ["medicine", "medicines"],
-    ["doctor", "contacts"]
-  ];
-  for (const [alias, field] of aliases) {
-    if (req.body[alias] === undefined || update[field] !== undefined) continue;
-    if (typeof req.body[alias] !== "boolean") {
-      throw new AppError(`The ${alias} sharing permission must be true or false.`, 400);
-    }
-    update[field] = req.body[alias];
-  }
-
-  const preferences = await Sharing.findOneAndUpdate(
+  const saved = await Sharing.findOneAndUpdate(
     { patient: req.user.id },
-    { $set: update, $setOnInsert: { patient: req.user.id } },
+    { $set: changes, $setOnInsert: { patient: req.user.id } },
     { upsert: true, new: true, runValidators: true }
-  );
-
-  res.json({
-    saved: true,
-    preferences: {
-      profile: preferences.profile,
-      pregnancy: preferences.pregnancy,
-      medicines: preferences.medicines,
-      symptoms: preferences.symptoms,
-      contacts: preferences.contacts
-    }
-  });
+  ).lean();
+  res.json({ saved: true, audience, preferences: normalizedChoices(saved, audience) });
 });
 
 // Create a short-lived code for one family member or doctor.
@@ -119,11 +100,11 @@ exports.shared = (kind) => asyncHandler(async (req, res) => {
     .sort({ redeemedAt: -1 });
   if (!invite) throw new AppError("No patient account is connected.", 404);
 
-  res.json(await getSharedData(invite.patient));
+  res.json(await getSharedData(invite.patient, kind));
 });
 
-// Remove the current family account's connection to the patient.
-exports.revoke = asyncHandler(async (req, res) => {
-  await Invite.deleteMany({ patient: req.user.id });
-  res.json({ revoked: true });
+// Revoke only the selected audience's connection; family and doctor access stay independent.
+exports.revoke = (kind) => asyncHandler(async (req, res) => {
+  await Invite.deleteMany({ patient: req.user.id, kind });
+  res.json({ revoked: true, kind });
 });

@@ -14,6 +14,7 @@ const contactRoutes = require("./routes/contact.routes");
 const sharingRoutes = require("./routes/sharing.routes");
 const preferencesRoutes = require("./routes/preferences.routes");
 const doctorRoutes = require("./routes/doctor.routes");
+const careMessageRoutes = require("./routes/careMessage.routes");
 const { notFound, errorHandler } = require("./middleware/error.middleware");
 
 const app = express();
@@ -48,6 +49,7 @@ app.use("/api/contacts", contactRoutes);
 app.use("/api/preferences", preferencesRoutes);
 app.use("/api", sharingRoutes);
 app.use("/api/doctor", doctorRoutes);
+app.use("/api/care-messages", careMessageRoutes);
 
 // Send the bare server address to the welcome page without an inline script.
 app.get("/", (_req, res) => res.redirect(302, "/welcome/index.html"));

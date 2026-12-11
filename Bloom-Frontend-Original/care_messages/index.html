@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prescriptions &amp; messages | Matrillo</title>
+  <link rel="stylesheet" href="../bloom-shared.css"><link rel="stylesheet" href="style.css">
+  <script src="../care-communication.js" defer></script><script src="script.js" defer></script><script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><a class="brand" href="../welcome/index.html"><span>✿</span> Matrillo</a><a href="../Dashboard/index.html">Back to dashboard</a></header>
+    <section class="intro"><p class="eyebrow">YOUR CARE</p><h1>Prescriptions &amp; messages</h1><p class="muted">Keep a copy of a prescription and see notes or files sent by family and your doctor.</p></section>
+    <section class="card">
+      <h2>Upload a prescription</h2><p class="muted">Only you can upload prescriptions. Connected family members and doctors can send you notes and attachments.</p>
+      <form data-care-form data-kind="prescription" class="care-form">
+        <label for="prescriptionText">Note about this prescription (optional)</label><textarea id="prescriptionText" maxlength="1000" placeholder="For example, visit date or a short label"></textarea>
+        <label for="prescriptionFile">Prescription file</label><input id="prescriptionFile" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp">
+        <small>PDF, JPG, PNG, or WebP · up to 5 MB</small><button type="submit">Upload prescription</button><p data-care-status role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="card"><h2>Your prescriptions and messages</h2><div data-care-list="inbox" class="care-message-list"></div></section>
+  </main>
+</body>
+</html>

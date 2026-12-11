@@ -18,7 +18,8 @@ router.get("/doctor/shared", allowRoles("doctor"), controller.shared("doctor"));
 // GET/POST /api/family/preferences — read or save the patient's sharing switches.
 router.get("/family/preferences", allowRoles("patient"), controller.preferencesGet);
 router.post("/family/preferences", allowRoles("patient"), controller.preferencesSave);
-// POST /api/family/revoke — disconnect a family account from the patient.
-router.post("/family/revoke", allowRoles("patient"), controller.revoke);
+// POST revoke endpoints — disconnect only the chosen audience.
+router.post("/family/revoke", allowRoles("patient"), controller.revoke("family"));
+router.post("/doctor/revoke", allowRoles("patient"), controller.revoke("doctor"));
 
 module.exports = router;

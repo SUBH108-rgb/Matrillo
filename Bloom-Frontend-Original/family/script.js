@@ -1,7 +1,4 @@
-const preferenceKey = "bloom-family-sharing";
 const checkboxes = document.querySelectorAll("[data-share]");
-const previewItems = document.querySelectorAll("[data-preview]");
-const emptyMessage = document.querySelector("#previewEmpty");
 const toast = document.querySelector("#toast");
 
 document.querySelector("#roleLogout").addEventListener("click", async function () {
@@ -38,83 +35,35 @@ async function sendRequest(url, method, data) {
   return result;
 }
 
-function updatePreview() {
-  let visibleCount = 0;
-
-  previewItems.forEach(function (item) {
-    const type = item.dataset.preview;
-    const checkbox = document.querySelector('[data-share="' + type + '"]');
-    item.hidden = !checkbox.checked;
-
-    if (checkbox.checked) {
-      visibleCount++;
-    }
-  });
-
-  emptyMessage.hidden = visibleCount !== 0;
-}
-
 async function loadSavedPreferences() {
-  let saved = {};
-
   try {
-    saved = JSON.parse(localStorage.getItem(preferenceKey) || "{}");
-  } catch {
-    saved = {};
+    const response = await fetch("/api/family/preferences", { credentials: "same-origin" });
+    if (!response.ok) throw new Error("Sharing choices could not be loaded.");
+    const saved = await response.json();
+    checkboxes.forEach(function (checkbox) {
+      const audience = checkbox.dataset.audience;
+      checkbox.checked = saved[audience]?.[checkbox.dataset.share] === true;
+    });
+  } catch (error) {
+    showMessage(error.message);
   }
-
-  try {
-    const response = await fetch("/api/family/preferences");
-    if (response.ok) saved = await response.json();
-  } catch {
-    // Local browser preferences can still be shown if the server is unavailable.
-  }
-
-  checkboxes.forEach(function (checkbox) {
-    checkbox.checked = saved[checkbox.dataset.share] === true;
-    checkbox.addEventListener("change", updatePreview);
-  });
-
-  updatePreview();
 }
 
-async function loadPatientPreview() {
+async function saveAudiencePreferences(audience, button) {
+  const preferences = { audience };
+  checkboxes.forEach(function (checkbox) {
+    if (checkbox.dataset.audience === audience) preferences[checkbox.dataset.share] = checkbox.checked;
+  });
+  button.disabled = true;
   try {
-    const results = await Promise.all([
-      fetch("/api/profile"),
-      fetch("/api/medicines"),
-      fetch("/api/symptoms"),
-      fetch("/api/contacts")
-    ]);
-
-    const profile = await results[0].json();
-    const medicines = await results[1].json();
-    const symptoms = await results[2].json();
-    const contacts = await results[3].json();
-
-    document.querySelector("#weekText").textContent =
-      profile.pregnancy_week
-        ? "Week " + profile.pregnancy_week
-        : "Pregnancy week not added";
-
-    document.querySelector("#medicineText").textContent =
-      medicines.length
-        ? medicines.length + " medicine(s) added"
-        : "No medicine reminders added";
-
-    document.querySelector("#symptomText").textContent =
-      symptoms.length
-        ? "Recent entry: " + symptoms[0].name
-        : "No symptom entries added";
-
-    const contactNames = [contacts.doctor, contacts.emergency]
-      .filter(Boolean)
-      .map((contact) => contact.name);
-    document.querySelector("#doctorText").textContent = contactNames.length
-      ? contactNames.join(", ")
-      : "No contacts added";
+    await sendRequest("/api/family/preferences", "POST", preferences);
+    const originalText = button.textContent;
+    button.textContent = "Saved";
+    setTimeout(() => { button.textContent = originalText; }, 1600);
   } catch (error) {
-    showMessage("Patient details load nahi hui. Page refresh karke phir try karein.");
+    showMessage(error.message);
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -192,7 +141,8 @@ function showSharedInformation(shared) {
     const statusLabels = { taken: "Taken", skip: "Skipped", pending: "Pending" };
     (shared.medicines.items || []).forEach(function (medicine) {
       const doseStatus = (medicine.doses || []).map(function (dose) {
-        return "Today " + dose.time + " — " + (statusLabels[dose.status] || "Pending");
+        const status = dose.status === "pending" ? "Not marked yet" : statusLabels[dose.status];
+        return "Today " + dose.time + " — " + status;
       }).join(" · ") || "No reminder time set";
       const medicineLabel = medicine.name + (medicine.dose ? " (" + medicine.dose + ")" : "");
       addSharedLine(medicineLabel, doseStatus);
@@ -202,7 +152,7 @@ function showSharedInformation(shared) {
         addSharedLine(medicineLabel, formatDoseDate(dose.date) + " · " + dose.time + " — " + label);
       });
     });
-    addSharedLine("Dose history", "Only doses marked Taken or Skip appear here. An unrecorded dose cannot be confirmed as missed.");
+    addSharedLine("Past 90 days", "Taken and Skipped entries recorded by the patient are listed above. Not marked does not confirm whether a dose was taken.");
   }
 
   if (shared.symptoms && shared.symptoms.length) {
@@ -243,9 +193,12 @@ function showSharedInformation(shared) {
 
 async function checkFamilyConnection() {
   try {
-    const response = await fetch("/api/family/shared");
+    const response = await fetch("/api/family/shared", { cache: "no-store", credentials: "same-origin" });
 
     if (!response.ok) {
+      document.querySelector("#sharedCard").hidden = true;
+      document.querySelector("#sharedInfo").textContent = "";
+      document.querySelector("#connectCard").hidden = false;
       return;
     }
 
@@ -256,34 +209,19 @@ async function checkFamilyConnection() {
     document.querySelector("#sharedCard").hidden = false;
 
     showSharedInformation(shared);
+    document.querySelector("#sharedUpdated").textContent = "Status refreshed: " + new Date().toLocaleTimeString();
+    if (window.loadCareMessages) window.loadCareMessages();
   } catch (error) {
     // Connection na ho to patient controls dikhte rahenge.
   }
 }
 
-document
-  .querySelector("#savePreferences")
-  .addEventListener("click", async function () {
-    const preferences = {};
-
-    checkboxes.forEach(function (checkbox) {
-      preferences[checkbox.dataset.share] = checkbox.checked;
-    });
-
-    localStorage.setItem(preferenceKey, JSON.stringify(preferences));
-
-    try {
-      await sendRequest(
-        "/api/family/preferences",
-        "POST",
-        preferences
-      );
-
-      showMessage("Sharing choices save ho gayi.");
-    } catch (error) {
-      showMessage(error.message);
-    }
-  });
+document.querySelector("#saveFamilyPreferences").addEventListener("click", function () {
+  saveAudiencePreferences("family", this);
+});
+document.querySelector("#saveDoctorPreferences").addEventListener("click", function () {
+  saveAudiencePreferences("doctor", this);
+});
 
 document
   .querySelector("#createInvite")
@@ -347,39 +285,46 @@ document
       document.querySelector("#sharedCard").hidden = false;
 
       showSharedInformation(shared);
+      if (window.loadCareMessages) window.loadCareMessages();
     } catch (error) {
       showMessage(error.message);
     }
   });
 
-document
-  .querySelector("#revokeFamily")
-  .addEventListener("click", async function () {
-    try {
-      await sendRequest("/api/family/revoke", "POST");
-      document.querySelector("#inviteResult").textContent = "";
-      showMessage("Family aur doctor access revoke ho gaya.");
-    } catch (error) {
-      showMessage(error.message);
-    }
-  });
+document.querySelector("#refreshShared").addEventListener("click", checkFamilyConnection);
+document.querySelector("#revokeFamily").addEventListener("click", async function () {
+  try {
+    await sendRequest("/api/family/revoke", "POST");
+    showMessage("Family access revoked.");
+  } catch (error) { showMessage(error.message); }
+});
+document.querySelector("#revokeDoctor").addEventListener("click", async function () {
+  try {
+    await sendRequest("/api/doctor/revoke", "POST");
+    showMessage("Doctor access revoked.");
+  } catch (error) { showMessage(error.message); }
+});
 
 async function startFamilyPage() {
   try {
     const account = await sendRequest("/api/auth/me", "GET");
     const role = account.user ? account.user.role : "patient";
+    if (role === "doctor") {
+      window.location.replace("../doctor/index.html");
+      return;
+    }
 
     if (role === "patient") {
       document.querySelector("#connectCard").hidden = true;
       document.querySelector("#patientLayout").hidden = false;
       await loadSavedPreferences();
-      await loadPatientPreview();
       return;
     }
 
     document.querySelector("#patientLayout").hidden = true;
     document.querySelector("#connectCard").hidden = false;
     await checkFamilyConnection();
+    setInterval(function () { if (!document.hidden) checkFamilyConnection(); }, 30000);
   } catch (error) {
     showMessage("Account details load nahi hui. Page refresh karke phir try karein.");
   }

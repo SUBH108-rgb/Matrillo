@@ -5,13 +5,21 @@ const Medicine = require("../models/Medicine");
 const Symptom = require("../models/Symptom");
 const Contact = require("../models/Contact");
 
-exports.getSharedData = async (patientId) => {
-  // Start with the patient's opt-in switches; disabled sections stay out.
-  const preferences = await Sharing.findOne({ patient: patientId }).lean() || {};
+exports.getSharedData = async (patientId, audience = "family") => {
+  // A patient's family choices never grant a doctor the same access, or vice versa.
+  const stored = await Sharing.findOne({ patient: patientId }).lean() || {};
+  const nested = stored[audience] || {};
+  const legacyFamily = audience === "family";
+  const preferences = {
+    pregnancy: typeof nested.pregnancy === "boolean" ? nested.pregnancy : (legacyFamily && stored.pregnancy === true),
+    medicines: typeof nested.medicines === "boolean" ? nested.medicines : (legacyFamily && stored.medicines === true),
+    symptoms: typeof nested.symptoms === "boolean" ? nested.symptoms : (legacyFamily && stored.symptoms === true),
+    contacts: typeof nested.contacts === "boolean" ? nested.contacts : (legacyFamily && stored.contacts === true)
+  };
   const shared = {};
   const profile = await Profile.findOne({ patient: patientId }).lean();
 
-  if (preferences.profile || preferences.pregnancy) {
+  if (Object.values(preferences).some(Boolean) || (legacyFamily && stored.profile === true)) {
     shared.patientName = profile?.name || "Patient";
   }
   if (preferences.pregnancy && profile) {
@@ -27,6 +35,9 @@ exports.getSharedData = async (patientId) => {
     }).formatToParts(new Date());
     const dateParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
     const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+    const historyStartDate = new Date(`${today}T00:00:00.000Z`);
+    historyStartDate.setUTCDate(historyStartDate.getUTCDate() - 90);
+    const historyStart = historyStartDate.toISOString().slice(0, 10);
     const items = medicines.map((medicine) => {
       const times = medicine.dose_times?.length
         ? medicine.dose_times
@@ -35,28 +46,32 @@ exports.getSharedData = async (patientId) => {
 
       return {
         name: medicine.name,
-        dose: medicine.dose,
-        doses: times.map((time) => {
-          const record = todayHistory.find((dose) => dose.dose_time === time);
-          return { time, status: record?.status || "pending" };
-        }),
+        ...(audience === "family" ? { dose: medicine.dose } : {}),
+        ...(audience === "family" ? {
+          doses: times.map((time) => {
+            const record = todayHistory.find((dose) => dose.dose_time === time);
+            return { time, status: record?.status || "pending" };
+          })
+        } : {}),
         // Only saved entries can confirm that a dose was taken or skipped.
         history: (medicine.dose_history || [])
-          .filter((dose) => dose.date < today)
+          .filter((dose) => dose.date >= historyStart && dose.date < today)
           .sort((a, b) => b.date.localeCompare(a.date) || a.dose_time.localeCompare(b.dose_time))
-          .slice(0, 90)
           .map((dose) => ({ date: dose.date, time: dose.dose_time, status: dose.status }))
       };
-    });
+    }).filter((medicine) => audience === "family" || medicine.history.length > 0);
     shared.medicines = {
-      count: medicines.length,
-      dosesToday: medicines.reduce((count, medicine) => count + (medicine.dose_times?.length || 1), 0),
-      takenToday: medicines.reduce((count, medicine) => {
-        const taken = (medicine.dose_history || []).filter(
-          (dose) => dose.date === today && dose.status === "taken"
-        ).length;
-        return count + taken;
-      }, 0),
+      count: items.length,
+      historyDays: 90,
+      ...(audience === "family" ? {
+        dosesToday: medicines.reduce((count, medicine) => count + (medicine.dose_times?.length || 1), 0),
+        takenToday: medicines.reduce((count, medicine) => {
+          const taken = (medicine.dose_history || []).filter(
+            (dose) => dose.date === today && dose.status === "taken"
+          ).length;
+          return count + taken;
+        }, 0)
+      } : { historyOnly: true }),
       items
     };
   }

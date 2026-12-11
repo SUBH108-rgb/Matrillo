@@ -1,4 +1,4 @@
-# Matrillo / Bloom Pregnancy Care
+# Matrillo Pregnancy Care
 
 Matrillo is a pregnancy-care web app with a plain HTML, CSS and JavaScript frontend and a Node.js/Express + MongoDB backend. The maintained application runs both parts from one HTTP server:
 
@@ -31,7 +31,7 @@ The server supports real persistence for these features. Browser reminders and n
 The project is intended to keep these folders as siblings:
 
 ```text
-Bloom Project Files/
+Matrillo Project Files/
 ├── Backend-Production/
 │   ├── server.js
 │   ├── package.json
@@ -82,7 +82,7 @@ Use Node.js 20 or newer.
 1. Open PowerShell and move to the project root.
 
    ```powershell
-   cd "C:\Users\<your-user-name>\Downloads\Bloom Project Files"
+   cd "C:\Users\<your-user-name>\Downloads\Matrillo Project Files"
    ```
 
 2. Keep `Backend-Production` and `Bloom-Frontend-Original` beside each other.
@@ -116,7 +116,7 @@ For automatic backend restarts during development:
 npm run dev
 ```
 
-You can also double-click `Bloom-Frontend-Original\Start Bloom.bat` after setup. It checks for `.env`, dependencies and the API, starts the backend, and opens the website.
+The frontend folder includes a startup batch file. After setup, run it to check the backend, start the website, and open the browser.
 
 ## Environment variables
 
@@ -210,7 +210,7 @@ Expected JSON shape:
 ```json
 {
   "status": "ok",
-  "service": "Bloom API"
+  "service": "Matrillo API"
 }
 ```
 

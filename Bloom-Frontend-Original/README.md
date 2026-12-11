@@ -1,4 +1,4 @@
-# Matrillo / Bloom frontend
+# Matrillo frontend
 
 This folder contains the maintained Matrillo interface: plain HTML, CSS and browser JavaScript, plus images and shared UI scripts. It is designed to run beside `Backend-Production`; the Express server serves this folder and sends API requests to relative `/api` URLs.
 
@@ -24,7 +24,7 @@ These pages call the Express API under `/api`. The active session is stored in a
 - `index.html` redirects to `welcome/index.html`.
 - `bloom-shared.css` and `bloom-shared.js` contain shared UI/styling behavior.
 - Each feature folder contains that page's HTML, CSS and JavaScript.
-- `Start Bloom.bat` checks the backend setup, starts `Backend-Production`, waits for `/api/health`, and opens the website at port 8000.
+- The startup batch file checks the backend setup, waits for `/api/health`, and opens the website at port 8000.
 - `Backend/` is a legacy JSON-file demo server. It is not the maintained MongoDB backend.
 
 ## Run on Windows
@@ -32,7 +32,7 @@ These pages call the Express API under `/api`. The active session is stored in a
 Keep this folder beside `Backend-Production`.
 
 ```powershell
-cd "C:\Users\<your-user-name>\Downloads\Bloom Project Files\Backend-Production"
+cd "C:\Users\<your-user-name>\Downloads\Matrillo Project Files\Backend-Production"
 npm install
 Copy-Item .env.example .env
 ```
@@ -62,10 +62,10 @@ Invoke-RestMethod "http://127.0.0.1:8000/api/health"
 The launcher can perform the backend checks and open the browser. From the project root:
 
 ```powershell
-& ".\Bloom-Frontend-Original\Start Bloom.bat"
+Run the startup batch file from File Explorer after setup.
 ```
 
-You can also double-click `Start Bloom.bat` in File Explorer.
+You can also run the startup batch file from File Explorer.
 
 Full MongoDB Atlas, Twilio OTP, environment-variable and deployment instructions are in [Backend-Production/README.md](../Backend-Production/README.md).
 

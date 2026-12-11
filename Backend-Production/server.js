@@ -16,7 +16,7 @@ async function startServer() {
   // Connect first so the API never accepts writes before MongoDB is ready.
   await connectDB();
   const server = app.listen(PORT, () => {
-    console.log(`Bloom API + frontend running at http://127.0.0.1:${PORT}`);
+    console.log(`Matrillo API + frontend running at http://127.0.0.1:${PORT}`);
   });
 
   // Let Windows and hosting services close the HTTP listener cleanly.

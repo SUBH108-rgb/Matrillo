@@ -83,7 +83,7 @@ input[type="file"]{padding:9px;background:#fafbf8;font-size:12px}
   .add-time-button{width:100%;justify-content:center}
 }
 
-/* Bloom ke pregnancy-care colors aur custom reminder sound controls */
+/* Matrillo ke pregnancy-care colors aur custom reminder sound controls */
 :root{--green:#477563;--page:#fbf7f3;--soft:#f7eee9}
 body{background:radial-gradient(ellipse at 8% 0,#f9e8e3 0,transparent 32%),radial-gradient(ellipse at 95% 10%,#edf4ed 0,transparent 28%),var(--page)}
 .brand span{color:#b87574}.panel,.summary-card,.alarm-panel{border-color:#efe5df;box-shadow:0 12px 34px #744f3e0b}

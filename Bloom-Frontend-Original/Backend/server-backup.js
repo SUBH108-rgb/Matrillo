@@ -1,4 +1,4 @@
-// Bloom's small local backend for learning Node.js.
+// Matrillo's small local backend for learning Node.js.
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -257,6 +257,6 @@ const server = http.createServer((request, response) => {
 
 server.listen(port, host, () => {
   readData();
-  console.log("Bloom demo is ready at http://" + host + ":" + port);
+  console.log("Matrillo demo is ready at http://" + host + ":" + port);
   console.log("Use sample details only. Stop the server with Ctrl+C.");
 });

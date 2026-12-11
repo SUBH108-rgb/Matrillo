@@ -38,7 +38,7 @@ app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Make the signed-in session cookie available to the auth middleware.
 app.use(cookieParser());
 // Lightweight check used to confirm that the API process is responding.
-app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "Bloom API" }));
+app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "Matrillo API" }));
 // Route prefixes are defined here; each routes file documents its individual endpoints.
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: true, legacyHeaders: false }), authRoutes);
 app.use("/api/profile", profileRoutes);

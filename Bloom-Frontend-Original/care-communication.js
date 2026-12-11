@@ -136,23 +136,42 @@
   window.loadCareMessages = async function () {
     const lists = [...document.querySelectorAll("[data-care-list]")];
     if (!lists.length) return;
-    for (const list of lists) {
-      list.replaceChildren();
-      try {
-        const response = await fetch("/api/care-messages", { credentials: "same-origin" });
-        const result = await response.json().catch(() => []);
-        if (!response.ok) throw new Error(result.error || "Messages could not be loaded.");
-        const patientView = list.dataset.careList === "inbox";
-        const entries = Array.isArray(result) ? result : [];
-        if (!entries.length) {
-          list.append(safeText("p", "care-empty", patientView ? "No prescriptions or messages yet." : "Nothing sent yet."));
-          continue;
-        }
-        entries.forEach(item => displayMessage(list, item, patientView));
-      } catch (error) {
-        list.append(safeText("p", "care-empty", error.message));
-      }
+    let entries;
+    try {
+      const response = await fetch("/api/care-messages", { credentials: "same-origin" });
+      const result = await response.json().catch(() => []);
+      if (!response.ok) throw new Error(result.error || "Messages could not be loaded.");
+      entries = Array.isArray(result) ? result : [];
+    } catch (error) {
+      lists.forEach(list => {
+        list.replaceChildren(safeText("p", "care-empty", error.message));
+      });
+      return;
     }
+
+    lists.forEach(list => {
+      list.replaceChildren();
+      const category = list.dataset.careList;
+      const patientView = category !== "sent";
+      let selected = entries;
+      if (category === "prescriptions") selected = entries.filter(item => item.kind === "prescription");
+      if (category === "family") selected = entries.filter(item => item.kind === "message" && item.senderRole === "family");
+      if (category === "doctor") selected = entries.filter(item => item.kind === "message" && item.senderRole === "doctor");
+      if (category === "sent") selected = entries.filter(item => item.kind === "message");
+
+      if (!selected.length) {
+        const emptyText = {
+          prescriptions: "No prescriptions uploaded yet.",
+          family: "No messages from family yet.",
+          doctor: "No messages from doctor yet.",
+          sent: "Nothing sent yet.",
+          inbox: "No prescriptions or messages yet."
+        }[category] || "Nothing to show yet.";
+        list.append(safeText("p", "care-empty", emptyText));
+        return;
+      }
+      selected.forEach(item => displayMessage(list, item, patientView));
+    });
   };
 
   document.querySelectorAll("[data-care-form]").forEach(form => {

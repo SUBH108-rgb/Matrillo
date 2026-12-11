@@ -10,12 +10,14 @@
     {key:"contacts",label:"Contacts",hi:"संपर्क",icon:"✚",url:"../contacts/index.html"},
     {key:"family",label:"Family sharing",hi:"परिवार के साथ साझा करें",icon:"♧",url:"../family/index.html"},
     {key:"doctor",label:"Doctor view",hi:"डॉक्टर दृश्य",icon:"⚕",url:"../doctor/index.html"},
-    {key:"care",label:"Prescriptions & messages",hi:"पर्चे और संदेश",icon:"✉",url:"../care_messages/index.html"},
+    {key:"prescriptions",label:"Prescriptions",hi:"पर्चे",icon:"▤",url:"../prescriptions/index.html"},
+    {key:"familyMessages",label:"Family messages",hi:"परिवार के संदेश",icon:"✉",url:"../family_messages/index.html"},
+    {key:"doctorMessages",label:"Doctor messages",hi:"डॉक्टर के संदेश",icon:"✉",url:"../doctor_messages/index.html"},
     {key:"settings",label:"Profile & settings",hi:"प्रोफ़ाइल और सेटिंग्स",icon:"⚙",url:"../profile_setting/index.html"}
   ];
-  const current = path.includes("medicine_schedule") ? "meds" : path.includes("syptoms") ? "symptoms" : path.includes("food_guide") ? "food" : path.includes("contacts") ? "contacts" : path.includes("/family/") ? "family" : path.includes("/doctor/") ? "doctor" : path.includes("/care_messages/") ? "care" : path.includes("profile_setting") ? "settings" : "home";
+  const current = path.includes("medicine_schedule") ? "meds" : path.includes("syptoms") ? "symptoms" : path.includes("food_guide") ? "food" : path.includes("contacts") ? "contacts" : path.includes("/family/") ? "family" : path.includes("/doctor/") ? "doctor" : path.includes("/prescriptions/") ? "prescriptions" : path.includes("/family_messages/") ? "familyMessages" : path.includes("/doctor_messages/") ? "doctorMessages" : path.includes("profile_setting") ? "settings" : "home";
   const dictionary = {
-    "Dashboard":"डैशबोर्ड","Medicine schedule":"दवा शेड्यूल","Symptom journal":"लक्षण डायरी","Pregnancy food guide":"गर्भावस्था आहार मार्गदर्शिका","Doctor view":"डॉक्टर दृश्य","Prescriptions & messages":"पर्चे और संदेश","Family view":"परिवार दृश्य","People here for you":"आपके अपने लोग","Profile & settings":"प्रोफ़ाइल और सेटिंग्स",
+    "Dashboard":"डैशबोर्ड","Medicine schedule":"दवा शेड्यूल","Symptom journal":"लक्षण डायरी","Pregnancy food guide":"गर्भावस्था आहार मार्गदर्शिका","Doctor view":"डॉक्टर दृश्य","Prescriptions":"पर्चे","Family messages":"परिवार के संदेश","Doctor messages":"डॉक्टर के संदेश","Family view":"परिवार दृश्य","People here for you":"आपके अपने लोग","Profile & settings":"प्रोफ़ाइल और सेटिंग्स",
     "Back to dashboard":"डैशबोर्ड पर वापस जाएँ","YOUR CARE · MEDICINES":"आपकी देखभाल · दवाएँ","YOUR CARE · SYMPTOMS":"आपकी देखभाल · लक्षण","YOUR CARE · FOOD GUIDE":"आपकी देखभाल · आहार मार्गदर्शिका","YOUR CARE · CONTACTS":"आपकी देखभाल · संपर्क","YOUR CARE · SETTINGS":"आपकी देखभाल · सेटिंग्स",
     "Today's medicine doses":"आज की दवाओं की खुराक","Add medicine":"दवा जोड़ें","＋ Add medicine":"＋ दवा जोड़ें","Symptom history":"लक्षणों का इतिहास","＋ Add an entry":"＋ प्रविष्टि जोड़ें","＋ Add food guidance":"＋ आहार जानकारी जोड़ें","Add a symptom entry":"लक्षण प्रविष्टि जोड़ें","Save entry":"प्रविष्टि सहेजें","Save symptom entry":"लक्षण प्रविष्टि सहेजें","Save profile":"प्रोफ़ाइल सहेजें","Save preferences":"सेटिंग्स सहेजें","Save contact":"संपर्क सहेजें","Connect to a patient":"मरीज़ से जुड़ें","Connect with an invite code":"आमंत्रण कोड से जुड़ें","Sign out":"साइन आउट","Your profile":"आपकी प्रोफ़ाइल","Reminder preferences":"रिमाइंडर प्राथमिकताएँ","Pregnancy week":"गर्भावस्था का सप्ताह","Estimated due date":"अनुमानित प्रसव तिथि","What did you notice?":"आपने क्या महसूस किया?","When did it start?":"यह कब शुरू हुआ?","How intense was it?":"यह कितना गंभीर था?","Notes (optional)":"नोट्स (वैकल्पिक)","Save to guide":"मार्गदर्शिका में सहेजें","Add guidance":"जानकारी जोड़ें","People here for you":"आपके अपने लोग","Your support contacts":"आपके सहायता संपर्क","Family view":"परिवार दृश्य","Doctor view":"डॉक्टर दृश्य"
   };
@@ -93,7 +95,7 @@
       const role = account && account.user && account.user.role;
       if (role !== "doctor") document.querySelectorAll('a[data-bloom-nav-label="doctor"]').forEach(link => link.hidden = true);
       if (role === "doctor") document.querySelectorAll('a[data-bloom-nav-label="family"]').forEach(link => link.hidden = true);
-      if (role !== "patient") document.querySelectorAll('a[data-bloom-nav-label="care"]').forEach(link => link.hidden = true);
+      if (role !== "patient") ["prescriptions", "familyMessages", "doctorMessages"].forEach(key => document.querySelectorAll('a[data-bloom-nav-label="' + key + '"]').forEach(link => link.hidden = true));
     }).catch(() => {});
     fetch("/api/preferences", { credentials: "same-origin" }).then(response => response.ok ? response.json() : null).then(result => {
       if (!result) return;

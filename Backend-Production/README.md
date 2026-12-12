@@ -234,7 +234,7 @@ In a browser, open `http://127.0.0.1:8000/api/health` and confirm that the page 
 
 ## Free Render deployment
 
-The existing `render.yaml` creates one free Node.js web service named `bloom-pregnancy-care` from the project root.
+The existing `render.yaml` creates one free Node.js web service named `matrillo` from the project root.
 
 1. Put the complete project—including `render.yaml`, `Backend-Production` and `Bloom-Frontend-Original`—in a GitHub repository.
 2. Create a MongoDB Atlas database and obtain its private connection string.

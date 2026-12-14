@@ -20,6 +20,7 @@ function readPayload(body = {}, { allowEmptyStock = false } = {}) {
   const dose = String(body.dose || "").trim();
   const note = String(body.note || "").trim();
   const photo = String(body.photo_data || "");
+  const rawSounds = body.dose_sounds === undefined ? [] : body.dose_sounds;
   const minimumStock = allowEmptyStock ? 0 : 1;
 
   if (!name || name.length > 120 || !dose || dose.length > 120 ||
@@ -29,10 +30,34 @@ function readPayload(body = {}, { allowEmptyStock = false } = {}) {
       !Number.isFinite(units) || units <= 0 || note.length > 1000) {
     throw new AppError("Enter medicine, dose, 1-3 unique times, valid stock and units per dose.", 400);
   }
+  if (!Array.isArray(rawSounds) || rawSounds.length > 3) {
+    throw new AppError("Choose no more than one audio file for each of the three reminder times.", 400);
+  }
+  const seenSoundTimes = new Set();
+  const sounds = rawSounds.map((sound) => {
+    const time = String(sound?.dose_time || "").trim();
+    const fileName = String(sound?.file_name || "").trim();
+    const contentType = String(sound?.content_type || "").trim().toLowerCase();
+    const dataUrl = String(sound?.data_url || "");
+    const match = dataUrl.length <= 2801000
+      ? dataUrl.match(/^data:(audio\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/i)
+      : null;
+    if (!times.includes(time) || seenSoundTimes.has(time) || !fileName || fileName.length > 200 ||
+        !/^audio\/[a-z0-9.+-]+$/i.test(contentType) || !match ||
+        match[1].toLowerCase() !== contentType || match[2].length % 4 !== 0) {
+      throw new AppError("A reminder sound is invalid or does not match its scheduled time.", 400);
+    }
+    const audioBytes = Buffer.from(match[2], "base64");
+    if (!audioBytes.length || audioBytes.length >= 2 * 1024 * 1024 || audioBytes.toString("base64") !== match[2]) {
+      throw new AppError("Each reminder audio file must be smaller than 2 MB.", 400);
+    }
+    seenSoundTimes.add(time);
+    return { dose_time: time, file_name: fileName, content_type: contentType, data_url: dataUrl };
+  });
   if (photo && (photo.length > 1200000 || !/^data:image\/(jpeg|png|webp);base64,/.test(photo))) {
     throw new AppError("Medicine image is invalid or too large.", 400);
   }
-  return { name, dose, times, stock, units, note, photo };
+  return { name, dose, times, sounds, stock, units, note, photo };
 }
 
 // Older records may have one reminder time in dose_time only.
@@ -75,6 +100,7 @@ exports.create = asyncHandler(async (req, res) => {
     dose: data.dose,
     dose_time: data.times[0],
     dose_times: data.times,
+    dose_sounds: data.sounds,
     note: data.note,
     photo_data: data.photo,
     stock_initial: data.stock,
@@ -101,6 +127,7 @@ exports.update = asyncHandler(async (req, res) => {
   medicine.dose = data.dose;
   medicine.dose_time = data.times[0];
   medicine.dose_times = data.times;
+  medicine.dose_sounds = data.sounds;
   medicine.note = data.note;
   medicine.photo_data = data.photo;
   medicine.stock_initial = Math.max(1, consumed + data.stock);

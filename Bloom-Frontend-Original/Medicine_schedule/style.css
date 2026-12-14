@@ -99,6 +99,8 @@ body{background:radial-gradient(ellipse at 8% 0,#f9e8e3 0,transparent 32%),radia
 
 .medicine-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.medicine-actions button{min-height:34px;padding:7px 12px;border-radius:8px;font-size:11px}.medicine-actions .text-button{border:1px solid #eadfdf;background:#fff;color:#9a5656}
 
+.time-slot-content{display:grid;gap:8px;min-width:0}.dose-sound-control{padding-top:8px;border-top:1px solid #e9ede6}.dose-sound-control label{margin:0 0 5px;color:#41554b;font-size:11px}.dose-sound-control input[type="file"]{padding:7px;font-size:11px}.dose-sound-control .field-help{margin:4px 0}.dose-sound-actions{display:flex;gap:12px}.dose-sound-actions .text-button{padding:2px 0;font-size:11px}
+
 
 /* Keep the site clear of popup toast messages. */
 .toast,.toast.show{display:none!important}

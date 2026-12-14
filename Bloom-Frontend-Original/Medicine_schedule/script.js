@@ -12,6 +12,10 @@ let editingMedicineId = null;
 let alarmAudio;
 let alarmInterval;
 let savedSongUrl = "";
+let activeReminderAudio = null;
+let doseSoundPreview = null;
+let doseSoundPreviewUrl = "";
+let selectedDoseSounds = {};
 const alarmSongInput = document.querySelector("#alarmSong");
 const songPreview = document.querySelector("#songPreview");
 
@@ -110,17 +114,46 @@ function makeAlarmTone() {
   oscillator.stop(alarmAudio.currentTime + 0.46);
 }
 
+function stopDoseSoundPreview() {
+  if (doseSoundPreview) {
+    doseSoundPreview.pause();
+    doseSoundPreview.currentTime = 0;
+    doseSoundPreview = null;
+  }
+  if (doseSoundPreviewUrl) {
+    URL.revokeObjectURL(doseSoundPreviewUrl);
+    doseSoundPreviewUrl = "";
+  }
+}
+
 function stopAlarmSound() {
   window.clearInterval(alarmInterval);
   alarmInterval = null;
+  if (activeReminderAudio) {
+    activeReminderAudio.pause();
+    activeReminderAudio.currentTime = 0;
+    activeReminderAudio = null;
+  }
+  stopDoseSoundPreview();
   if (songPreview) {
     songPreview.pause();
     songPreview.currentTime = 0;
   }
 }
 
-function startAlarmSound() {
+function startAlarmSound(medicine, time) {
   stopAlarmSound();
+  const customSound = (medicine.dose_sounds || []).find(function (sound) {
+    return sound.dose_time === time && sound.data_url;
+  });
+  if (customSound) {
+    activeReminderAudio = new Audio(customSound.data_url);
+    activeReminderAudio.loop = true;
+    activeReminderAudio.play().catch(function () {
+      showMessage("Sound ke liye Enable alarm sound button ek baar dabao.");
+    });
+    return;
+  }
   if (savedSongUrl) {
     songPreview.loop = true;
     songPreview.currentTime = 0;
@@ -202,6 +235,7 @@ document.querySelectorAll("[data-remove-time]").forEach(function (button) {
     ["doseHour", "doseMinute", "dosePeriod"].forEach(function (prefix) {
       document.querySelector("#" + prefix + number).value = "";
     });
+    clearDoseSound(number);
     document.querySelector("#reminderSlot" + number).classList.add("hidden");
     refreshTimeSlotButtons();
   });
@@ -218,6 +252,52 @@ function selectedTime(slot) {
   if (period === "PM") hour24 += 12;
   return String(hour24).padStart(2, "0") + ":" + minute;
 }
+
+function setDoseSoundStatus(slot, message) {
+  document.querySelector("#doseSoundStatus" + slot).textContent = message;
+}
+
+function clearDoseSound(slot) {
+  delete selectedDoseSounds[String(slot)];
+  const input = document.querySelector("#doseSound" + slot);
+  if (input) input.value = "";
+  setDoseSoundStatus(slot, "Default sound will play.");
+}
+
+document.querySelectorAll("[data-dose-sound-file]").forEach(function (input) {
+  input.addEventListener("change", async function () {
+    const slot = input.dataset.doseSoundFile;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("audio/")) {
+      input.value = "";
+      return showMessage("Audio file chuno, jaise MP3 ya WAV.");
+    }
+    if (file.size >= 2 * 1024 * 1024) {
+      input.value = "";
+      return showMessage("Har reminder ka audio 2 MB se chhota rakhein.");
+    }
+    selectedDoseSounds[slot] = { file: file, file_name: file.name, content_type: file.type };
+    setDoseSoundStatus(slot, "Selected: " + file.name + " · Save changes to keep it.");
+  });
+});
+
+document.querySelectorAll("[data-clear-dose-sound]").forEach(function (button) {
+  button.addEventListener("click", function () { clearDoseSound(button.dataset.clearDoseSound); });
+});
+
+document.querySelectorAll("[data-preview-dose-sound]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    const sound = selectedDoseSounds[button.dataset.previewDoseSound];
+    if (!sound) return showMessage("Pehle is reminder ke liye audio chunein.");
+    stopDoseSoundPreview();
+    const source = sound.file ? URL.createObjectURL(sound.file) : sound.data_url;
+    doseSoundPreviewUrl = sound.file ? source : "";
+    doseSoundPreview = new Audio(source);
+    if (sound.file) doseSoundPreview.addEventListener("ended", stopDoseSoundPreview);
+    doseSoundPreview.play().catch(function () { showMessage("Audio preview start nahi hua."); });
+  });
+});
 
 function getTimes(medicine) {
   if (Array.isArray(medicine.dose_times) && medicine.dose_times.length) return medicine.dose_times;
@@ -440,7 +520,12 @@ function setFormTime(slot, value) {
 
 function resetMedicineForm() {
   editingMedicineId = null;
+  selectedDoseSounds = {};
+  stopDoseSoundPreview();
   medicineForm.reset();
+  [1, 2, 3].forEach(function (slot) {
+    setDoseSoundStatus(slot, "Default sound will play.");
+  });
   document.querySelector("#medicineDose").value = "1 tablet";
   selectedPhoto = "";
   photoPreview.src = "";
@@ -468,6 +553,11 @@ function openEditMedicine(medicine) {
     const slot = index + 1;
     if (slot > 1) document.querySelector("#reminderSlot" + slot).classList.remove("hidden");
     setFormTime(slot, time);
+    const sound = (medicine.dose_sounds || []).find(function (entry) { return entry.dose_time === time; });
+    if (sound) {
+      selectedDoseSounds[String(slot)] = sound;
+      setDoseSoundStatus(slot, "Saved: " + sound.file_name);
+    }
   });
   selectedPhoto = medicine.photo_data || "";
   if (selectedPhoto) {
@@ -514,17 +604,31 @@ medicineForm.addEventListener("submit", async function (event) {
   if (!doseTimes.length) return showMessage("Kam se kam ek reminder time chuno.");
   if (new Set(doseTimes).size !== doseTimes.length) return showMessage("Har reminder ka time alag rakho.");
 
-  const medicineData = {
-    name: document.querySelector("#medicineName").value.trim(),
-    dose: document.querySelector("#medicineDose").value.trim(),
-    dose_times: doseTimes,
-    stock_count: Number(document.querySelector("#stockCount").value),
-    units_per_dose: 1,
-    photo_data: selectedPhoto,
-    note: document.querySelector("#medicineNote").value.trim()
-  };
-
   try {
+    const doseSounds = [];
+    for (let slot = 1; slot <= 3; slot += 1) {
+      const time = selectedTime(slot);
+      const sound = selectedDoseSounds[String(slot)];
+      if (!time || !sound) continue;
+      doseSounds.push({
+        dose_time: time,
+        file_name: sound.file_name,
+        content_type: sound.content_type,
+        data_url: sound.file ? await fileToDataUrl(sound.file) : sound.data_url
+      });
+    }
+
+    const medicineData = {
+      name: document.querySelector("#medicineName").value.trim(),
+      dose: document.querySelector("#medicineDose").value.trim(),
+      dose_times: doseTimes,
+      dose_sounds: doseSounds,
+      stock_count: Number(document.querySelector("#stockCount").value),
+      units_per_dose: 1,
+      photo_data: selectedPhoto,
+      note: document.querySelector("#medicineNote").value.trim()
+    };
+
     if (!editingMedicineId && medicineData.stock_count < 1) return showMessage("Add karte waqt stock kam se kam 1 hona chahiye.");
     const response = await fetch(editingMedicineId
       ? "/api/medicines/" + encodeURIComponent(editingMedicineId)
@@ -551,7 +655,7 @@ function showDueReminder(medicine, time) {
   if (medicine.photo_data) { photo.src = medicine.photo_data; photo.classList.remove("hidden"); }
   else photo.classList.add("hidden");
   alertCard.classList.remove("hidden");
-  startAlarmSound();
+  startAlarmSound(medicine, time);
   if ("Notification" in window && Notification.permission === "granted") {
     new Notification("Matrillo medicine reminder", { body: medicine.name + " · " + showTime(time), icon: medicine.photo_data || undefined });
   }

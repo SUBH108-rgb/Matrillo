@@ -9,6 +9,14 @@ const doseSchema = new mongoose.Schema({
   status: { type: String, enum: ["taken", "skip"], required: true }
 }, { _id: false });
 
+// Optional audio chosen for one scheduled time, stored with its medicine.
+const doseSoundSchema = new mongoose.Schema({
+  dose_time: { type: String, required: true },
+  file_name: { type: String, required: true, maxlength: 200 },
+  content_type: { type: String, required: true, maxlength: 100 },
+  data_url: { type: String, required: true, maxlength: 2801000 }
+}, { _id: false });
+
 const schema = new mongoose.Schema({
   // Patient who owns the medicine record.
   patient: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
@@ -17,6 +25,8 @@ const schema = new mongoose.Schema({
   dose: { type: String, required: true, trim: true, maxlength: 120 },
   dose_time: { type: String, required: true },
   dose_times: [{ type: String }],
+  // A custom sound can be set for each reminder time; an empty list uses the default.
+  dose_sounds: [doseSoundSchema],
   // Optional note and image attached to the medicine.
   note: { type: String, default: "", maxlength: 1000 },
   photo_data: { type: String, default: "", maxlength: 1200000 },

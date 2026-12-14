@@ -12,6 +12,7 @@ The frontend does not use React or a separate build step. No frontend `.env` fil
 - `profile_setting/` — profile, language and reminder settings
 - `Medicine_schedule/` — medicine schedules and in-page reminders
 - `syptoms/` — symptom journal
+- `pregnancy_tests/` — patient-only pregnancy test checklist, report photos and notes
 - `food_guide/` — patient food-guide entries
 - `contacts/` — trusted-person and clinic contacts
 - `family/` — family sharing, sharing preferences and family/doctor invite flows
@@ -28,6 +29,7 @@ These pages call the Express API under `/api`. The active session is stored in a
 - `index.html` redirects to `welcome/index.html`.
 - `bloom-shared.css` and `bloom-shared.js` contain shared UI/styling behavior.
 - `care-communication.js` and `care-communication.css` support prescription and message pages; `patient-inbox.js` loads the patient inbox pages.
+- `pregnancy_tests/` lets patients track common or custom tests, add/edit their own names and notes, and attach report photos.
 - Each feature folder contains that page's HTML, CSS and JavaScript.
 - The startup batch file checks the backend setup, waits for `/api/health`, and opens the website at port 8000.
 - `Backend/` is a legacy JSON-file demo server. It is not the maintained MongoDB backend.

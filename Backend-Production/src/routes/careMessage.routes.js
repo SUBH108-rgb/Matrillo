@@ -8,8 +8,8 @@ router.use(protect);
 router.get("/", controller.list);
 // POST /api/care-messages — patient prescription upload or connected family/doctor message.
 router.post("/", controller.create);
-// DELETE /api/care-messages/:id — patient removes only their own prescription.
-router.delete("/:id", controller.removePrescription);
+// DELETE /api/care-messages/:id — patient removes an inbox item or sender removes their own sent message.
+router.delete("/:id", controller.remove);
 // PATCH /api/care-messages/sent/:id — edit own text or remove/replace its attachment.
 router.patch("/sent/:id", controller.updateSentMessage);
 // GET /api/care-messages/:id/file — return a file only to its patient or original sender.

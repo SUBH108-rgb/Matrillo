@@ -105,23 +105,47 @@
         });
         actions.append(removeFile);
       }
+      const deleteMessage = document.createElement("button");
+      deleteMessage.type = "button";
+      deleteMessage.className = "care-delete-button";
+      deleteMessage.textContent = "Delete message";
+      deleteMessage.addEventListener("click", async () => {
+        if (!window.confirm("Delete this message for you and the patient? This cannot be undone.")) return;
+        deleteMessage.disabled = true;
+        status.textContent = "Deleting message…";
+        try {
+          const response = await fetch("/api/care-messages/" + encodeURIComponent(item.id), {
+            method: "DELETE", credentials: "same-origin"
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || "Message could not be deleted.");
+          await window.loadCareMessages();
+        } catch (error) {
+          deleteMessage.disabled = false;
+          status.textContent = error.message;
+        }
+      });
+      actions.append(deleteMessage);
       actions.append(status);
       article.append(actions);
     }
-    if (patientView && item.kind === "prescription") {
+    if (patientView && (item.kind === "prescription" || item.kind === "message")) {
       const removeButton = document.createElement("button");
       removeButton.type = "button";
       removeButton.className = "care-delete-button";
-      removeButton.textContent = "Remove prescription";
+      removeButton.textContent = item.kind === "prescription" ? "Remove prescription" : "Delete message";
       removeButton.addEventListener("click", async () => {
-        if (!window.confirm("Remove this prescription and its uploaded file? This cannot be undone.")) return;
+        const prompt = item.kind === "prescription"
+          ? "Remove this prescription and its uploaded file? This cannot be undone."
+          : "Delete this message and its attachment? This cannot be undone.";
+        if (!window.confirm(prompt)) return;
         removeButton.disabled = true;
         try {
           const response = await fetch("/api/care-messages/" + encodeURIComponent(item.id), {
             method: "DELETE", credentials: "same-origin"
           });
           const result = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(result.error || "Prescription could not be removed.");
+          if (!response.ok) throw new Error(result.error || "This item could not be removed.");
           await window.loadCareMessages();
         } catch (error) {
           removeButton.disabled = false;

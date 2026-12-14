@@ -137,18 +137,34 @@ exports.file = asyncHandler(async (req, res) => {
   res.send(message.attachmentData);
 });
 
-// Only the patient who owns a prescription can permanently remove that upload and its file.
-exports.removePrescription = asyncHandler(async (req, res) => {
-  if (req.user.role !== "patient") throw new AppError("Only the patient can remove a prescription.", 403);
-  if (!mongoose.isValidObjectId(req.params.id)) throw new AppError("Prescription was not found.", 404);
-  const removed = await CareMessage.findOneAndDelete({
-    _id: req.params.id,
-    patient: req.user.id,
-    sender: req.user.id,
-    senderRole: "patient",
-    kind: "prescription"
-  });
-  if (!removed) throw new AppError("Prescription was not found.", 404);
+// Patients can remove items from their inbox; connected senders can remove only their own sent note.
+exports.remove = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) throw new AppError("Message was not found.", 404);
+  let filter;
+  if (req.user.role === "patient") {
+    filter = {
+      _id: req.params.id,
+      patient: req.user.id,
+      $or: [
+        { sender: req.user.id, senderRole: "patient", kind: "prescription" },
+        { senderRole: { $in: ["family", "doctor"] }, kind: "message" }
+      ]
+    };
+  } else if (["family", "doctor"].includes(req.user.role)) {
+    const patient = await connectedPatient(req.user);
+    filter = {
+      _id: req.params.id,
+      patient,
+      sender: req.user.id,
+      senderRole: req.user.role,
+      kind: "message"
+    };
+  } else {
+    throw new AppError("This account cannot delete care messages.", 403);
+  }
+
+  const removed = await CareMessage.findOneAndDelete(filter);
+  if (!removed) throw new AppError("Message was not found or cannot be removed from this account.", 404);
   res.json({ deleted: true, id: String(removed._id) });
 });
 

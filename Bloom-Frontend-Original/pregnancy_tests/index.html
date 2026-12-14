@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pregnancy tests & reports | Matrillo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
+  <script src="script.js" defer></script>
+  <script src="../bloom-shared.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><a class="brand" href="../Dashboard/index.html"><span>✿</span> Matrillo</a><a class="back-link" href="../Dashboard/index.html">← Back to dashboard</a></header>
+    <section class="intro">
+      <p class="eyebrow">YOUR CARE · TESTS & REPORTS</p>
+      <h1>Pregnancy tests & reports</h1>
+      <p class="muted">Keep your test dates, report photos and personal notes together.</p>
+    </section>
+
+    <section class="summary-row">
+      <article class="summary-card"><span class="summary-icon">▣</span><div><p class="eyebrow">SAVED RECORDS</p><strong id="recordCount">0</strong></div></article>
+      <article class="summary-card"><span class="summary-icon done">✓</span><div><p class="eyebrow">COMPLETED</p><strong id="completedCount">0</strong></div></article>
+      <button class="add-button" id="addCustomTest" type="button">＋ Add another report</button>
+    </section>
+
+    <p id="pageStatus" class="page-status" role="status" aria-live="polite"></p>
+
+    <section class="panel">
+      <div class="section-head"><div><p class="eyebrow">PRIVATE PATIENT RECORD</p><h2>Your test records</h2></div></div>
+      <div id="testRecords" class="test-records" aria-live="polite"></div>
+    </section>
+
+    <section class="panel catalog-panel">
+      <div class="section-head"><div><p class="eyebrow">STARTER LIST</p><h2>Common tests to track</h2></div></div>
+      <p class="muted catalog-note">This is a tracking list, not a required test schedule. Which tests you need and when to do them depends on your clinician and local care guidance.</p>
+      <div id="testCatalog" class="test-catalog"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="testModal">
+    <form class="modal" id="testForm">
+      <div class="modal-head"><div><p class="eyebrow">YOUR TEST RECORD</p><h2 id="modalTitle">Add a test</h2></div><button class="close-button" id="closeModal" type="button" aria-label="Close">×</button></div>
+      <label for="testName">Test or report name</label>
+      <input id="testName" maxlength="120" required placeholder="For example, CBC or ultrasound">
+      <label for="testStage">When / stage</label>
+      <select id="testStage">
+        <option>First antenatal visit</option>
+        <option>First trimester</option>
+        <option>Second trimester</option>
+        <option>Third trimester</option>
+        <option>As advised</option>
+        <option>Other</option>
+      </select>
+      <label for="testDate">Planned or completed date (optional)</label>
+      <input id="testDate" type="date">
+      <label for="testStatus">Status</label>
+      <select id="testStatus"><option value="planned">Planned</option><option value="completed">Completed</option></select>
+      <label for="testNotes">Your note (optional)</label>
+      <textarea id="testNotes" maxlength="2000" placeholder="Add a personal note about this test or report"></textarea>
+      <label for="reportPhoto">Report photo (optional)</label>
+      <input id="reportPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+      <small class="upload-help">JPG, PNG or WebP · up to 5 MB</small>
+      <div class="photo-preview-wrap hidden" id="photoPreviewWrap"><img id="photoPreview" alt="Selected test report"><div><p id="photoStatus"></p><button class="text-button" id="removePhoto" type="button">Remove photo</button></div></div>
+      <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
+      <button class="save-button" id="saveTest" type="submit">Save test record</button>
+    </form>
+  </div>
+</body>
+</html>

@@ -5,7 +5,7 @@ Matrillo is a pregnancy-care web app with a plain HTML, CSS and JavaScript front
 - `Backend-Production` contains the Express API and starts the HTTP server.
 - `Bloom-Frontend-Original` contains the pages, styles and browser JavaScript.
 - `src/app.js` serves the frontend from the sibling folder and exposes the `/api` routes.
-- MongoDB stores accounts, profiles, medicines, symptoms, contacts, preferences, sharing links and doctor notes.
+- MongoDB stores accounts, profiles, medicines, symptoms, pregnancy-test records and report photos, contacts, preferences, sharing links and doctor notes.
 
 The app is a learning/portfolio project, not a certified medical system. It does not diagnose conditions or provide clinically approved medication advice.
 
@@ -277,6 +277,7 @@ Free Render services may sleep after inactivity and can take time to wake. The f
 - `/api/profile` — patient pregnancy profile
 - `/api/medicines` — patient medicine schedules and dose history
 - `/api/symptoms` — patient symptom entries
+- `/api/pregnancy-tests` — patient-only test records, notes and report photos
 - `/api/food-guidance` — patient food-guide entries
 - `/api/contacts` — patient emergency/trusted-person and clinic contacts
 - `/api/preferences` — account language, reminder settings and reminder audio

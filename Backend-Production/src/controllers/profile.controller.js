@@ -28,6 +28,17 @@ function trackingFromDueDate(dueDate) {
   };
 }
 
+// Calculate completed years from the saved calendar date, without storing a stale age.
+function ageFromDateOfBirth(dateOfBirth) {
+  if (!dateOfBirth || !isValidDateOnly(dateOfBirth)) return null;
+  const today = new Date();
+  const birth = new Date(`${dateOfBirth}T00:00:00.000Z`);
+  let age = today.getUTCFullYear() - birth.getUTCFullYear();
+  if (today.getUTCMonth() < birth.getUTCMonth() ||
+      (today.getUTCMonth() === birth.getUTCMonth() && today.getUTCDate() < birth.getUTCDate())) age--;
+  return age >= 0 ? age : null;
+}
+
 // Load saved profile fields and refresh pregnancy tracking values when possible.
 exports.get = asyncHandler(async (req, res) => {
   // Older accounts may not have a profile yet; seed it from their account name.
@@ -43,6 +54,8 @@ exports.get = asyncHandler(async (req, res) => {
   }
   res.json({
     name: p.name,
+    date_of_birth: p.date_of_birth || "",
+    age: ageFromDateOfBirth(p.date_of_birth),
     pregnancy_week: tracking.pregnancy_week || p.pregnancy_week,
     due_date: p.due_date,
     days_remaining: tracking.days_remaining,
@@ -54,16 +67,18 @@ exports.get = asyncHandler(async (req, res) => {
 
 // Validate and upsert the one profile record for this patient.
 exports.save = asyncHandler(async (req, res) => {
-  const { name, pregnancy_week, due_date, photo_data } = req.body;
+  const { name, date_of_birth, pregnancy_week, due_date, photo_data } = req.body;
   const week = pregnancy_week === "" || pregnancy_week === null || pregnancy_week === undefined
     ? 0 : Number(pregnancy_week);
+  const dateOfBirth = date_of_birth === undefined ? undefined : String(date_of_birth || "").trim();
   const dueDate = String(due_date || "").trim();
 
   if (!String(name || "").trim() ||
       (!dueDate && !week) ||
       (week && (!Number.isInteger(week) || week < 1 || week > 42)) ||
+      (dateOfBirth && (!isValidDateOnly(dateOfBirth) || dateOfBirth > new Date().toISOString().slice(0, 10))) ||
       (dueDate && !isValidDateOnly(dueDate))) {
-    throw new AppError("Enter a name and either a valid due date or a pregnancy week from 1 to 42.", 400);
+    throw new AppError("Enter a name, a valid date of birth, and either a valid due date or a pregnancy week from 1 to 42.", 400);
   }
 
   const photo = photo_data === undefined ? undefined : String(photo_data || "");
@@ -77,6 +92,7 @@ exports.save = asyncHandler(async (req, res) => {
     pregnancy_week: tracking.pregnancy_week || week || null,
     due_date: dueDate
   };
+  if (dateOfBirth !== undefined) update.date_of_birth = dateOfBirth;
   if (photo !== undefined) update.photo_data = photo;
 
   const saved = await Profile.findOneAndUpdate(
@@ -87,6 +103,8 @@ exports.save = asyncHandler(async (req, res) => {
 
   res.json({
     saved: true,
+    date_of_birth: saved.date_of_birth || "",
+    age: ageFromDateOfBirth(saved.date_of_birth),
     pregnancy_week: tracking.pregnancy_week || saved.pregnancy_week,
     days_remaining: tracking.days_remaining,
     trimester: tracking.trimester,

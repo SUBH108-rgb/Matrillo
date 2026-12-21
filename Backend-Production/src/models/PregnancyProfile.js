@@ -5,6 +5,8 @@ const schema = new mongoose.Schema({
   patient: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true, index: true },
   // Name and pregnancy timing used by profile and dashboard pages.
   name: { type: String, required: true, trim: true, maxlength: 80 },
+  // Keep the birth date; calculate age when it is requested so it never goes stale.
+  date_of_birth: { type: String, default: "", match: /^$|^\d{4}-\d{2}-\d{2}$/ },
   pregnancy_week: { type: Number, min: 1, max: 42, default: null },
   due_date: { type: String, default: "" },
   // Optional profile picture, stored as an image data URL.

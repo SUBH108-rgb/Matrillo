@@ -97,6 +97,10 @@
     "Gentle Walking":"हल्की सैर","Pregnancy Yoga":"गर्भावस्था योग","Deep Breathing":"गहरी साँस","Gentle Stretching":"हल्की स्ट्रेचिंग",
     "10–15 minutes":"10–15 मिनट","10 minutes":"10 मिनट","5 minutes":"5 मिनट"
   });
+  Object.assign(dictionary, {
+    "Date of birth (optional)":"जन्मतिथि (वैकल्पिक)",
+    "Add your date of birth to calculate age.":"उम्र जानने के लिए जन्मतिथि जोड़ें।"
+  });
   const originalText = new WeakMap();
   function translateNode(node, language) {
     if (!originalText.has(node)) originalText.set(node, node.nodeValue);
@@ -120,6 +124,7 @@
     });
     document.querySelectorAll(".bloom-language button").forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.lang === language)));
     try { localStorage.setItem("bloom-language", language); } catch (_) {}
+    if (typeof window.updateProfileAgePreview === "function") window.updateProfileAgePreview();
   }
   window.applyBloomLanguage = applyLanguage;
   async function saveLanguage(language) {

@@ -4,6 +4,40 @@ const toast = document.querySelector("#toast");
 let profilePhotoData = "";
 let cameraStream = null;
 
+function ageFromDateOfBirth(value) {
+  if (!value) return null;
+  const parts = value.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+  const [year, month, day] = parts;
+  const birth = new Date(year, month - 1, day);
+  if (birth.getFullYear() !== year || birth.getMonth() !== month - 1 || birth.getDate() !== day) return null;
+  const today = new Date();
+  let age = today.getFullYear() - year;
+  if (today.getMonth() < month - 1 || (today.getMonth() === month - 1 && today.getDate() < day)) age--;
+  return age >= 0 ? age : null;
+}
+
+function updateAgePreview() {
+  const dateOfBirth = document.querySelector("#dateOfBirth").value;
+  const age = ageFromDateOfBirth(dateOfBirth);
+  const display = document.querySelector("#ageDisplay");
+  let hindi = false;
+  try { hindi = localStorage.getItem("bloom-language") === "hi"; } catch (_) {}
+  if (age !== null) {
+    display.textContent = hindi ? "उम्र: " + age + " वर्ष" : "Age: " + age + (age === 1 ? " year" : " years");
+  } else if (dateOfBirth) {
+    display.textContent = hindi ? "भविष्य की तारीख न चुनें।" : "Enter a valid date of birth that is not in the future.";
+  } else {
+    display.textContent = hindi ? "उम्र जानने के लिए जन्मतिथि जोड़ें।" : "Add your date of birth to calculate age.";
+  }
+}
+window.updateProfileAgePreview = updateAgePreview;
+
+const dateOfBirthInput = document.querySelector("#dateOfBirth");
+const todayForDateInput = new Date();
+dateOfBirthInput.max = todayForDateInput.getFullYear() + "-" + String(todayForDateInput.getMonth() + 1).padStart(2, "0") + "-" + String(todayForDateInput.getDate()).padStart(2, "0");
+dateOfBirthInput.addEventListener("input", updateAgePreview);
+
 function showMessage(message) {
   toast.textContent = message;
   toast.classList.add("show");
@@ -16,6 +50,7 @@ function showMessage(message) {
 function displayProfile(profile) {
   profile = profile || {};
   document.querySelector("#name").value = profile.name || "";
+  document.querySelector("#dateOfBirth").value = profile.date_of_birth || "";
   document.querySelector("#week").value = profile.pregnancy_week || "";
   document.querySelector("#dueDate").value = profile.due_date || "";
   document.querySelector("#timezone").value = "local";
@@ -28,6 +63,7 @@ function displayProfile(profile) {
 
   profilePhotoData = profile.photo_data || "";
   updatePhotoPreview();
+  updateAgePreview();
 }
 
 function updatePhotoPreview() {
@@ -164,6 +200,7 @@ form.addEventListener("submit", async function (event) {
 
   const profile = {
     name: document.querySelector("#name").value.trim(),
+    date_of_birth: document.querySelector("#dateOfBirth").value,
     pregnancy_week: Number(document.querySelector("#week").value),
     due_date: document.querySelector("#dueDate").value,
     photo_data: profilePhotoData

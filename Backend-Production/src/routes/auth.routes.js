@@ -4,6 +4,7 @@ const rateLimit = require("express-rate-limit");
 const controller = require("../controllers/auth.controller");
 const protect = require("../middleware/auth.middleware");
 const optionalAuth = require("../middleware/optionalAuth.middleware");
+const accountDeletion = require("../controllers/accountDeletion.controller");
 
 const otpSendLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -25,8 +26,10 @@ const otpVerifyLimit = rateLimit({
 router.get("/me", optionalAuth, (req, res, next) =>
   req.user ? controller.me(req, res, next) : res.json({ loggedIn: false, user: null })
 );
-// POST /api/auth/logout — clear the browser session cookie.
+// POST /api/auth/logout — clear the browser session cookie without touching saved data.
 router.post("/logout", controller.logout);
+// DELETE /api/auth/account — permanently remove this account and its related records.
+router.delete("/account", protect, accountDeletion.remove);
 // POST /api/auth/register/send-code — send an OTP to the signup phone.
 router.post("/register/send-code", otpSendLimit, controller.registerSendCode);
 // POST /api/auth/register/verify-code — verify the OTP and create the account.

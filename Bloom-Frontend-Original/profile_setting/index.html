@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profile &amp; Settings | Matrillo</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../account-actions.css">
   <link rel="stylesheet" href="../bloom-shared.css">
   <script src="script.js" defer></script>
+  <script src="../account-actions.js" defer></script>
   <script src="../bloom-shared.js" defer></script>
 </head>
 <body>
@@ -156,6 +158,20 @@
       <button class="save-button secondary" id="logoutButton" type="button">
         Sign out
       </button>
+    </section>
+
+    <section class="card account-delete-card">
+      <p class="eyebrow">ACCOUNT</p>
+      <h2>Delete this account</h2>
+      <p class="muted">This permanently removes your profile, medicines and history, symptoms, food entries, test reports, exercises, contacts, preferences, prescriptions, messages and all family/doctor links from the app database. Signing out does not delete data.</p>
+      <form data-account-delete>
+        <label for="deletePassword">Current password</label>
+        <input id="deletePassword" data-delete-password type="password" autocomplete="current-password" required>
+        <label for="deleteConfirmation">Type DELETE to confirm</label>
+        <input id="deleteConfirmation" data-delete-confirmation type="text" autocomplete="off" required>
+        <button class="account-delete-button" type="submit">Delete account and data</button>
+        <p data-delete-status role="status" aria-live="polite"></p>
+      </form>
     </section>
 
     <section class="card links-card">

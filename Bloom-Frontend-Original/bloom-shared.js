@@ -107,6 +107,15 @@
     "Date of birth (optional)":"जन्मतिथि (वैकल्पिक)",
     "Add your date of birth to calculate age.":"उम्र जानने के लिए जन्मतिथि जोड़ें।"
   });
+  Object.assign(dictionary, {
+    "Delete this account":"यह खाता हटाएँ",
+    "Current password":"मौजूदा पासवर्ड",
+    "Type DELETE to confirm":"पुष्टि के लिए DELETE लिखें",
+    "Delete account and data":"खाता और डेटा हटाएँ",
+    "This permanently removes your profile, medicines and history, symptoms, food entries, test reports, exercises, contacts, preferences, prescriptions, messages and all family/doctor links from the app database. Signing out does not delete data.":"इससे आपकी प्रोफ़ाइल, दवाएँ और उनका इतिहास, लक्षण, भोजन प्रविष्टियाँ, जाँच रिपोर्ट, व्यायाम, संपर्क, प्राथमिकताएँ, पर्चे, संदेश और परिवार/डॉक्टर के सभी लिंक डेटाबेस से स्थायी रूप से हट जाएँगे। साइन आउट करने से डेटा नहीं हटता।",
+    "This permanently deletes your account, messages and files you sent, preferences, saved reminder sound and all patient connections from the app database. Signing out does not delete data.":"इससे आपका खाता, भेजे गए संदेश और फ़ाइलें, प्राथमिकताएँ, सहेजी गई रिमाइंडर आवाज़ और रोगियों से सभी कनेक्शन डेटाबेस से स्थायी रूप से हट जाएँगे। साइन आउट करने से डेटा नहीं हटता।",
+    "This permanently deletes your account, private notes, messages and files you sent, preferences, saved reminder sound and all patient connections from the app database. Signing out does not delete data.":"इससे आपका खाता, निजी नोट, भेजे गए संदेश और फ़ाइलें, प्राथमिकताएँ, सहेजी गई रिमाइंडर आवाज़ और रोगियों से सभी कनेक्शन डेटाबेस से स्थायी रूप से हट जाएँगे। साइन आउट करने से डेटा नहीं हटता।"
+  });
   const originalText = new WeakMap();
   function translateNode(node, language) {
     if (!originalText.has(node)) originalText.set(node, node.nodeValue);

@@ -38,6 +38,19 @@
         <div class="time-slot hidden" id="reminderSlot3"><div class="slot-heading"><span class="slot-title">Reminder 3 <small>Optional</small></span><button class="remove-time" type="button" data-remove-time="3">Remove</button></div><div class="time-slot-content"><div class="time-selects" data-time-fields="3"></div><div class="dose-sound-control"><label for="doseSound3">Sound for this time (optional)</label><input id="doseSound3" type="file" accept="audio/*" data-dose-sound-file="3"><p class="field-help" id="doseSoundStatus3">Default sound will play.</p><div class="dose-sound-actions"><button class="text-button" type="button" data-preview-dose-sound="3">Preview</button><button class="text-button" type="button" data-clear-dose-sound="3">Use default sound</button></div></div></div></div>
       </div>
       <button class="add-time-button" id="addReminderTime" type="button">＋ Add another time</button>
+      <fieldset class="weekday-picker">
+        <legend>Days to take this medicine</legend>
+        <p class="field-help">Choose one or more days from your prescription. Daily is selected by default.</p>
+        <div class="weekday-options">
+          <label><input type="checkbox" data-dose-day value="0" checked> Sun</label>
+          <label><input type="checkbox" data-dose-day value="1" checked> Mon</label>
+          <label><input type="checkbox" data-dose-day value="2" checked> Tue</label>
+          <label><input type="checkbox" data-dose-day value="3" checked> Wed</label>
+          <label><input type="checkbox" data-dose-day value="4" checked> Thu</label>
+          <label><input type="checkbox" data-dose-day value="5" checked> Fri</label>
+          <label><input type="checkbox" data-dose-day value="6" checked> Sat</label>
+        </div>
+      </fieldset>
       <label for="stockCount">Tablets you have right now</label><input id="stockCount" type="number" min="0" step="1" required placeholder="Count the remaining tablets">
       <p class="field-help">Har Taken reminder par stock se 1 tablet ghategi.</p>
       <label for="medicinePhoto">Medicine photo (optional)</label><input id="medicinePhoto" type="file" accept="image/*" capture="environment"><p class="field-help">Phone par camera khul sakta hai; computer par image file chuno.</p>

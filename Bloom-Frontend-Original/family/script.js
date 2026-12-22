@@ -139,13 +139,23 @@ function showSharedInformation(shared) {
     );
 
     const statusLabels = { taken: "Taken", skip: "Skipped", pending: "Pending" };
+    const englishDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const hindiDays = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
+    const isHindi = localStorage.getItem("bloom-language") === "hi";
+    const dayNames = isHindi ? hindiDays : englishDays;
     (shared.medicines.items || []).forEach(function (medicine) {
-      const doseStatus = (medicine.doses || []).map(function (dose) {
-        const status = dose.status === "pending" ? "Not marked yet" : statusLabels[dose.status];
-        return "Today " + dose.time + " — " + status;
-      }).join(" · ") || "No reminder time set";
+      const selectedDays = Array.isArray(medicine.days_of_week) && medicine.days_of_week.length
+        ? medicine.days_of_week
+        : [0, 1, 2, 3, 4, 5, 6];
+      const daysText = selectedDays.slice().sort(function (a, b) { return a - b; }).map(function (day) { return dayNames[day]; }).join(", ");
+      const doseStatus = medicine.scheduledToday === false
+        ? (isHindi ? "आज दवा लेने का दिन नहीं है" : "No doses scheduled today")
+        : (medicine.doses || []).map(function (dose) {
+          const status = dose.status === "pending" ? (isHindi ? "अभी दर्ज नहीं" : "Not marked yet") : statusLabels[dose.status];
+          return (isHindi ? "आज " : "Today ") + dose.time + " — " + status;
+        }).join(" · ") || (isHindi ? "रिमाइंडर का समय नहीं है" : "No reminder time set");
       const medicineLabel = medicine.name + (medicine.dose ? " (" + medicine.dose + ")" : "");
-      addSharedLine(medicineLabel, doseStatus);
+      addSharedLine(medicineLabel, (isHindi ? "दिन: " : "Days: ") + daysText + " · " + doseStatus);
 
       (medicine.history || []).forEach(function (dose) {
         const label = dose.status === "taken" ? "Taken" : "Skipped";

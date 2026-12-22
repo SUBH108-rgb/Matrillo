@@ -304,6 +304,23 @@ function getTimes(medicine) {
   return medicine.dose_time ? [medicine.dose_time] : [];
 }
 
+function getMedicineDays(medicine) {
+  return Array.isArray(medicine.days_of_week) && medicine.days_of_week.length
+    ? medicine.days_of_week
+    : [0, 1, 2, 3, 4, 5, 6];
+}
+
+function isScheduledToday(medicine) {
+  return getMedicineDays(medicine).includes(new Date().getDay());
+}
+
+function describeMedicineDays(medicine) {
+  const english = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const hindi = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
+  const names = localStorage.getItem("bloom-language") === "hi" ? hindi : english;
+  return getMedicineDays(medicine).slice().sort(function (a, b) { return a - b; }).map(function (day) { return names[day]; }).join(", ");
+}
+
 function getDoseStatus(medicine, time) {
   const history = Array.isArray(medicine.dose_history) ? medicine.dose_history : [];
   const record = history.find(function (entry) { return entry.date === todayKey() && entry.dose_time === time; });
@@ -320,6 +337,10 @@ function getFinishDate(medicine) {
   date.setHours(0, 0, 0, 0);
   for (let day = 0; day < 370; day++) {
     const dateKey = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    if (!getMedicineDays(medicine).includes(date.getDay())) {
+      date.setDate(date.getDate() + 1);
+      continue;
+    }
     for (const time of times) {
       if (dateKey === todayKey() && getDoseStatus(medicine, time)) continue;
       if (remaining < units) {
@@ -338,6 +359,7 @@ function getFinishDate(medicine) {
 function updateSummary() {
   const slots = [];
   medicines.forEach(function (medicine) {
+    if (!isScheduledToday(medicine)) return;
     getTimes(medicine).forEach(function (time) {
       slots.push({ medicine: medicine, time: time, status: getDoseStatus(medicine, time) });
     });
@@ -345,7 +367,11 @@ function updateSummary() {
   document.querySelector("#scheduledCount").textContent = slots.length;
   document.querySelector("#takenCount").textContent = slots.filter(function (slot) { return slot.status; }).length;
   const pending = slots.filter(function (slot) { return !slot.status; }).sort(function (a, b) { return a.time.localeCompare(b.time); })[0];
-  document.querySelector("#nextDose").textContent = pending ? showTime(pending.time) : slots.length ? "All recorded" : "—";
+  const isHindi = localStorage.getItem("bloom-language") === "hi";
+  document.querySelector("#nextDose").textContent = pending
+    ? showTime(pending.time)
+    : slots.length ? (isHindi ? "सब दर्ज हैं" : "All recorded")
+      : (isHindi ? "आज दवा लेने का दिन नहीं है" : "No doses scheduled today");
 }
 
 function doseButton(text, className, medicine, time, action) {
@@ -394,7 +420,10 @@ function displayMedicines() {
     const stock = document.createElement("p");
     stock.className = "stock-line";
     stock.textContent = Number(medicine.stock_remaining ?? medicine.stock_initial ?? 0) + " tablet(s) left · " + getFinishDate(medicine);
-    info.append(name, dose, stock);
+    const days = document.createElement("p");
+    days.className = "stock-line";
+    days.textContent = (localStorage.getItem("bloom-language") === "hi" ? "दिन: " : "Days: ") + describeMedicineDays(medicine);
+    info.append(name, dose, stock, days);
     if (medicine.note) {
       const note = document.createElement("p");
       note.textContent = medicine.note;
@@ -405,7 +434,12 @@ function displayMedicines() {
 
     const doseList = document.createElement("div");
     doseList.className = "dose-list";
-    getTimes(medicine).slice().sort().forEach(function (time) {
+    if (!isScheduledToday(medicine)) {
+      const offDay = document.createElement("p");
+      offDay.className = "field-help";
+      offDay.textContent = localStorage.getItem("bloom-language") === "hi" ? "आज दवा लेने का दिन नहीं है।" : "No doses scheduled today";
+      doseList.append(offDay);
+    } else getTimes(medicine).slice().sort().forEach(function (time) {
       const doseRow = document.createElement("div");
       doseRow.className = "dose-row";
       const timeLabel = document.createElement("strong");
@@ -549,6 +583,10 @@ function openEditMedicine(medicine) {
   document.querySelector("#medicineDose").value = medicine.dose || "1 tablet";
   document.querySelector("#medicineNote").value = medicine.note || "";
   document.querySelector("#stockCount").value = String(medicine.stock_remaining ?? medicine.stock_initial ?? 0);
+  const scheduledDays = getMedicineDays(medicine);
+  document.querySelectorAll("[data-dose-day]").forEach(function (checkbox) {
+    checkbox.checked = scheduledDays.includes(Number(checkbox.value));
+  });
   getTimes(medicine).forEach(function (time, index) {
     const slot = index + 1;
     if (slot > 1) document.querySelector("#reminderSlot" + slot).classList.remove("hidden");
@@ -603,6 +641,8 @@ medicineForm.addEventListener("submit", async function (event) {
   const doseTimes = chosenTimes.filter(Boolean);
   if (!doseTimes.length) return showMessage("Kam se kam ek reminder time chuno.");
   if (new Set(doseTimes).size !== doseTimes.length) return showMessage("Har reminder ka time alag rakho.");
+  const daysOfWeek = Array.from(document.querySelectorAll("[data-dose-day]:checked"), function (checkbox) { return Number(checkbox.value); });
+  if (!daysOfWeek.length) return showMessage("Kam se kam ek din chuno.");
 
   try {
     const doseSounds = [];
@@ -622,6 +662,7 @@ medicineForm.addEventListener("submit", async function (event) {
       name: document.querySelector("#medicineName").value.trim(),
       dose: document.querySelector("#medicineDose").value.trim(),
       dose_times: doseTimes,
+      days_of_week: daysOfWeek,
       dose_sounds: doseSounds,
       stock_count: Number(document.querySelector("#stockCount").value),
       units_per_dose: 1,
@@ -665,6 +706,7 @@ function checkReminders() {
   const now = new Date();
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
   medicines.forEach(function (medicine) {
+    if (!isScheduledToday(medicine)) return;
     getTimes(medicine).forEach(function (time) {
       if (getDoseStatus(medicine, time)) return;
       const [hour, minute] = time.split(":").map(Number);

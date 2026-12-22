@@ -99,6 +99,19 @@ function getMedicineTimes(medicine) {
     : medicine.dose_time ? [medicine.dose_time] : [];
 }
 
+function getMedicineDays(medicine) {
+  return Array.isArray(medicine.days_of_week) && medicine.days_of_week.length
+    ? medicine.days_of_week
+    : [0, 1, 2, 3, 4, 5, 6];
+}
+
+function describeMedicineDays(medicine) {
+  const english = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const hindi = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
+  const names = currentLanguage === "hi" ? hindi : english;
+  return getMedicineDays(medicine).slice().sort(function (a, b) { return a - b; }).map(function (day) { return names[day]; }).join(", ");
+}
+
 function showDate(value) {
   if (!value) return "";
 
@@ -269,9 +282,20 @@ function displayMedicines() {
     dose.textContent = medicine.dose;
 
     info.append(name, dose);
+    const days = document.createElement("p");
+    days.textContent = (currentLanguage === "hi" ? "दिन: " : "Days: ") + describeMedicineDays(medicine);
+    info.append(days);
     const timeRows = document.createElement("div");
     timeRows.className = "medicine-dose-times";
     const times = getMedicineTimes(medicine);
+    if (!getMedicineDays(medicine).includes(new Date().getDay())) {
+      const offDay = document.createElement("p");
+      offDay.textContent = currentLanguage === "hi" ? "आज दवा लेने का दिन नहीं है।" : "No doses scheduled today.";
+      info.append(offDay);
+      row.append(icon, info);
+      list.append(row);
+      return;
+    }
     times.forEach(function (doseTime) {
       const doseRow = document.createElement("div");
       doseRow.className = "medicine-dose-time";

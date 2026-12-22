@@ -25,6 +25,8 @@ const schema = new mongoose.Schema({
   dose: { type: String, required: true, trim: true, maxlength: 120 },
   dose_time: { type: String, required: true },
   dose_times: [{ type: String }],
+  // Weekdays when this prescription is scheduled (Sunday is 0, Saturday is 6).
+  days_of_week: { type: [{ type: Number, min: 0, max: 6 }], default: [0, 1, 2, 3, 4, 5, 6] },
   // A custom sound can be set for each reminder time; an empty list uses the default.
   dose_sounds: [doseSoundSchema],
   // Optional note and image attached to the medicine.

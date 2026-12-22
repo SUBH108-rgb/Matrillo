@@ -20,12 +20,17 @@ function readPayload(body = {}, { allowEmptyStock = false } = {}) {
   const dose = String(body.dose || "").trim();
   const note = String(body.note || "").trim();
   const photo = String(body.photo_data || "");
+  const days = body.days_of_week === undefined
+    ? [0, 1, 2, 3, 4, 5, 6]
+    : body.days_of_week;
   const rawSounds = body.dose_sounds === undefined ? [] : body.dose_sounds;
   const minimumStock = allowEmptyStock ? 0 : 1;
 
   if (!name || name.length > 120 || !dose || dose.length > 120 ||
       !times.length || times.length > 3 || new Set(times).size !== times.length ||
       times.some((time) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) ||
+      !Array.isArray(days) || !days.length || days.length > 7 ||
+      days.some((day) => !Number.isInteger(day) || day < 0 || day > 6) || new Set(days).size !== days.length ||
       !Number.isInteger(stock) || stock < minimumStock ||
       !Number.isFinite(units) || units <= 0 || note.length > 1000) {
     throw new AppError("Enter medicine, dose, 1-3 unique times, valid stock and units per dose.", 400);
@@ -57,12 +62,27 @@ function readPayload(body = {}, { allowEmptyStock = false } = {}) {
   if (photo && (photo.length > 1200000 || !/^data:image\/(jpeg|png|webp);base64,/.test(photo))) {
     throw new AppError("Medicine image is invalid or too large.", 400);
   }
-  return { name, dose, times, sounds, stock, units, note, photo };
+  return { name, dose, times, days, sounds, stock, units, note, photo };
 }
 
 // Older records may have one reminder time in dose_time only.
 function medicineTimes(medicine) {
   return medicine.dose_times?.length ? medicine.dose_times : [medicine.dose_time].filter(Boolean);
+}
+
+// Old medicine records have no weekday list, so keep treating those as daily.
+function medicineDays(medicine) {
+  return Array.isArray(medicine.days_of_week) && medicine.days_of_week.length
+    ? medicine.days_of_week
+    : [0, 1, 2, 3, 4, 5, 6];
+}
+
+function isScheduledOnDate(medicine, date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const calendarDate = new Date(`${date}T00:00:00.000Z`);
+  return !Number.isNaN(calendarDate.getTime()) &&
+    calendarDate.toISOString().slice(0, 10) === date &&
+    medicineDays(medicine).includes(calendarDate.getUTCDay());
 }
 
 // Use the configured local timezone so dose records match the patient's day.
@@ -77,6 +97,10 @@ function localDateKey(date = new Date()) {
 
 // Keep the summary flag in sync with each scheduled dose for this date.
 function updateTakenStatus(medicine, date) {
+  if (!isScheduledOnDate(medicine, date)) {
+    medicine.taken = false;
+    return;
+  }
   const records = medicine.dose_history || [];
   const today = records.filter((entry) => entry.date === date);
   const times = medicineTimes(medicine);
@@ -100,6 +124,7 @@ exports.create = asyncHandler(async (req, res) => {
     dose: data.dose,
     dose_time: data.times[0],
     dose_times: data.times,
+    days_of_week: data.days,
     dose_sounds: data.sounds,
     note: data.note,
     photo_data: data.photo,
@@ -127,6 +152,7 @@ exports.update = asyncHandler(async (req, res) => {
   medicine.dose = data.dose;
   medicine.dose_time = data.times[0];
   medicine.dose_times = data.times;
+  medicine.days_of_week = data.days;
   medicine.dose_sounds = data.sounds;
   medicine.note = data.note;
   medicine.photo_data = data.photo;
@@ -156,7 +182,7 @@ exports.recordDose = asyncHandler(async (req, res) => {
   const date = String(req.body.date || "");
   const time = String(req.body.dose_time || medicine.dose_time);
   const times = medicineTimes(medicine);
-  if (!["taken", "skip"].includes(action) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !times.includes(time)) {
+  if (!["taken", "skip"].includes(action) || !isScheduledOnDate(medicine, date) || !times.includes(time)) {
     throw new AppError("Dose action, date or reminder time is invalid.", 400);
   }
 

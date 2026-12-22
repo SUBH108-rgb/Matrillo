@@ -24,6 +24,12 @@
     "Today's medicine doses":"आज की दवाओं की खुराक","Add medicine":"दवा जोड़ें","＋ Add medicine":"＋ दवा जोड़ें","Symptom history":"लक्षणों का इतिहास","＋ Add an entry":"＋ प्रविष्टि जोड़ें","＋ Add food guidance":"＋ आहार जानकारी जोड़ें","Add a symptom entry":"लक्षण प्रविष्टि जोड़ें","Save entry":"प्रविष्टि सहेजें","Save symptom entry":"लक्षण प्रविष्टि सहेजें","Save profile":"प्रोफ़ाइल सहेजें","Save preferences":"सेटिंग्स सहेजें","Save contact":"संपर्क सहेजें","Connect to a patient":"मरीज़ से जुड़ें","Connect with an invite code":"आमंत्रण कोड से जुड़ें","Sign out":"साइन आउट","Your profile":"आपकी प्रोफ़ाइल","Reminder preferences":"रिमाइंडर प्राथमिकताएँ","Pregnancy week":"गर्भावस्था का सप्ताह","Estimated due date":"अनुमानित प्रसव तिथि","What did you notice?":"आपने क्या महसूस किया?","When did it start?":"यह कब शुरू हुआ?","How intense was it?":"यह कितना गंभीर था?","Notes (optional)":"नोट्स (वैकल्पिक)","Save to guide":"मार्गदर्शिका में सहेजें","Add guidance":"जानकारी जोड़ें","People here for you":"आपके अपने लोग","Your support contacts":"आपके सहायता संपर्क","Family view":"परिवार दृश्य","Doctor view":"डॉक्टर दृश्य"
   };
   Object.assign(dictionary, {
+    "Days to take this medicine":"दवा लेने के दिन",
+    "Choose one or more days from your prescription. Daily is selected by default.":"पर्चे के अनुसार एक या अधिक दिन चुनें। रोज़ाना के लिए सभी दिन पहले से चुने हैं।",
+    "Sun":"रवि","Mon":"सोम","Tue":"मंगल","Wed":"बुध","Thu":"गुरु","Fri":"शुक्र","Sat":"शनि",
+    "No doses scheduled today":"आज दवा लेने का दिन नहीं है।"
+  });
+  Object.assign(dictionary, {
     "YOUR CARE · TESTS & REPORTS":"आपकी देखभाल · जाँच और रिपोर्ट",
     "Keep your test dates, report photos and personal notes together.":"जाँच की तारीखें, रिपोर्ट की तस्वीरें और निजी नोट एक जगह रखें।",
     "SAVED RECORDS":"सहेजे गए रिकॉर्ड","COMPLETED":"पूरी हुई","Add another report":"एक और रिपोर्ट जोड़ें",

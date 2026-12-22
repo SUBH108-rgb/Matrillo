@@ -35,6 +35,8 @@ exports.getSharedData = async (patientId, audience = "family") => {
     }).formatToParts(new Date());
     const dateParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
     const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+    const todayDate = new Date(`${today}T00:00:00.000Z`);
+    const todayDay = todayDate.getUTCDay();
     const historyStartDate = new Date(`${today}T00:00:00.000Z`);
     historyStartDate.setUTCDate(historyStartDate.getUTCDate() - 90);
     const historyStart = historyStartDate.toISOString().slice(0, 10);
@@ -42,13 +44,19 @@ exports.getSharedData = async (patientId, audience = "family") => {
       const times = medicine.dose_times?.length
         ? medicine.dose_times
         : [medicine.dose_time].filter(Boolean);
+      const days = Array.isArray(medicine.days_of_week) && medicine.days_of_week.length
+        ? medicine.days_of_week
+        : [0, 1, 2, 3, 4, 5, 6];
+      const scheduledToday = days.includes(todayDay);
       const todayHistory = (medicine.dose_history || []).filter((dose) => dose.date === today);
 
       return {
         name: medicine.name,
+        ...(audience === "family" ? { days_of_week: days } : {}),
         ...(audience === "family" ? { dose: medicine.dose } : {}),
         ...(audience === "family" ? {
-          doses: times.map((time) => {
+          scheduledToday,
+          doses: (scheduledToday ? times : []).map((time) => {
             const record = todayHistory.find((dose) => dose.dose_time === time);
             return { time, status: record?.status || "pending" };
           })
@@ -64,8 +72,19 @@ exports.getSharedData = async (patientId, audience = "family") => {
       count: items.length,
       historyDays: 90,
       ...(audience === "family" ? {
-        dosesToday: medicines.reduce((count, medicine) => count + (medicine.dose_times?.length || 1), 0),
+        dosesToday: medicines.reduce((count, medicine) => {
+          const days = Array.isArray(medicine.days_of_week) && medicine.days_of_week.length
+            ? medicine.days_of_week
+            : [0, 1, 2, 3, 4, 5, 6];
+          return count + (days.includes(todayDay)
+            ? (medicine.dose_times?.length || (medicine.dose_time ? 1 : 0))
+            : 0);
+        }, 0),
         takenToday: medicines.reduce((count, medicine) => {
+          const days = Array.isArray(medicine.days_of_week) && medicine.days_of_week.length
+            ? medicine.days_of_week
+            : [0, 1, 2, 3, 4, 5, 6];
+          if (!days.includes(todayDay)) return count;
           const taken = (medicine.dose_history || []).filter(
             (dose) => dose.date === today && dose.status === "taken"
           ).length;

@@ -1,7 +1,10 @@
 // Manage family/doctor invites and return only the sections the patient has shared.
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 const Invite = require("../models/Invite");
 const Sharing = require("../models/SharingPreference");
+const Profile = require("../models/PregnancyProfile");
+const CareMessage = require("../models/CareMessage");
 const { getSharedData } = require("../services/sharing.service");
 const AppError = require("../utils/AppError");
 const asyncHandler = require("../utils/asyncHandler");
@@ -94,17 +97,102 @@ exports.redeemInvite = (kind) => asyncHandler(async (req, res) => {
   res.json({ connected: true });
 });
 
-// Return only data that the patient has enabled for this kind of account.
-exports.shared = (kind) => asyncHandler(async (req, res) => {
-  const invite = await Invite.findOne({ kind, redeemedBy: req.user.id })
-    .sort({ redeemedAt: -1 });
-  if (!invite) throw new AppError("No patient account is connected.", 404);
+// Return every patient linked to this doctor so the doctor can choose whose view to open.
+exports.doctorPatients = asyncHandler(async (req, res) => {
+  const invites = await Invite.find({ kind: "doctor", redeemedBy: req.user.id })
+    .sort({ redeemedAt: -1 })
+    .populate("patient", "name status")
+    .lean();
+  const unique = new Map();
+  for (const invite of invites) {
+    const patient = invite.patient;
+    if (!patient || patient.status !== "active") continue;
+    const id = String(patient._id);
+    if (!unique.has(id)) unique.set(id, { id, name: patient.name, connectedAt: invite.redeemedAt || invite.updatedAt });
+  }
 
+  const patients = [...unique.values()];
+  const profiles = patients.length
+    ? await Profile.find({ patient: { $in: patients.map((patient) => patient.id) } }).select("patient name").lean()
+    : [];
+  const profileNames = new Map(profiles.map((profile) => [String(profile.patient), profile.name]));
+  res.json(patients.map((patient) => ({ ...patient, name: profileNames.get(patient.id) || patient.name || "Patient" })));
+});
+
+// Return only a patient's selected sections; a doctor may choose among many connections.
+exports.shared = (kind) => asyncHandler(async (req, res) => {
+  const filter = { kind, redeemedBy: req.user.id };
+  if (req.query.patientId) {
+    if (!mongoose.isValidObjectId(req.query.patientId)) throw new AppError("Patient selection is invalid.", 400);
+    filter.patient = req.query.patientId;
+  }
+  const invite = await Invite.findOne(filter).sort({ redeemedAt: -1 });
+  if (!invite) throw new AppError("No connected patient was found.", 404);
   res.json(await getSharedData(invite.patient, kind));
 });
 
-// Revoke only the selected audience's connection; family and doctor access stay independent.
+// List this patient's connected accounts without exposing phone numbers or email addresses.
+exports.connections = (kind) => asyncHandler(async (req, res) => {
+  const invites = await Invite.find({ patient: req.user.id, kind, redeemedBy: { $ne: null } })
+    .sort({ redeemedAt: -1 })
+    .populate("redeemedBy", "name status")
+    .lean();
+  const unique = new Map();
+  for (const invite of invites) {
+    const account = invite.redeemedBy;
+    if (!account || account.status !== "active") continue;
+    const id = String(account._id);
+    if (!unique.has(id)) unique.set(id, {
+      id,
+      name: account.name || (kind === "doctor" ? "Doctor" : "Family member"),
+      connectedAt: invite.redeemedAt || invite.updatedAt
+    });
+  }
+  res.json([...unique.values()]);
+});
+
+// Remove one linked account from this patient and remove that account's messages to them.
+exports.disconnect = (kind) => asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.userId)) throw new AppError("Account selection is invalid.", 400);
+  const filter = { patient: req.user.id, kind, redeemedBy: req.params.userId };
+  if (!(await Invite.exists(filter))) throw new AppError("That account is not connected.", 404);
+
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      await Invite.deleteMany(filter).session(session);
+      await CareMessage.deleteMany({
+        patient: req.user.id,
+        sender: req.params.userId,
+        senderRole: kind,
+        kind: "message"
+      }).session(session);
+    });
+  } finally {
+    await session.endSession();
+  }
+  res.json({ disconnected: true, kind });
+});
+
+// Revoke all links for one audience while leaving the other audience untouched.
 exports.revoke = (kind) => asyncHandler(async (req, res) => {
-  await Invite.deleteMany({ patient: req.user.id, kind });
+  const filter = { patient: req.user.id, kind };
+  const connectedIds = await Invite.distinct("redeemedBy", { ...filter, redeemedBy: { $ne: null } });
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      await Invite.deleteMany(filter).session(session);
+      if (connectedIds.length) {
+        await CareMessage.deleteMany({
+          patient: req.user.id,
+          sender: { $in: connectedIds },
+          senderRole: kind,
+          kind: "message"
+        }).session(session);
+      }
+    });
+  } finally {
+    await session.endSession();
+  }
   res.json({ revoked: true, kind });
 });

@@ -38,12 +38,19 @@ function readAttachment(file) {
   return { data, contentType, fileName: cleanFileName(file.fileName) };
 }
 
-async function connectedPatient(user) {
-  const invite = await Invite.findOne({ kind: user.role, redeemedBy: user.id })
-    .sort({ redeemedAt: -1 })
-    .lean();
-  if (!invite) throw new AppError("Connect to a patient with their invite code first.", 403);
+async function connectedPatient(user, patientId) {
+  const filter = { kind: user.role, redeemedBy: user.id };
+  if (patientId) {
+    if (!mongoose.isValidObjectId(patientId)) throw new AppError("Patient selection is invalid.", 400);
+    filter.patient = patientId;
+  }
+  const invite = await Invite.findOne(filter).sort({ redeemedAt: -1 }).lean();
+  if (!invite) throw new AppError("Connect to this patient with their invite code first.", 403);
   return invite.patient;
+}
+
+async function canSendToPatient(user, patientId) {
+  return Invite.exists({ kind: user.role, redeemedBy: user.id, patient: patientId });
 }
 
 function publicMessage(message) {
@@ -64,7 +71,7 @@ exports.list = asyncHandler(async (req, res) => {
   if (req.user.role === "patient") {
     filter = { patient: req.user.id };
   } else if (["family", "doctor"].includes(req.user.role)) {
-    const patient = await connectedPatient(req.user);
+    const patient = await connectedPatient(req.user, req.query.patientId);
     filter = { patient, sender: req.user.id };
   } else {
     throw new AppError("This account cannot access care messages.", 403);
@@ -93,7 +100,7 @@ exports.create = asyncHandler(async (req, res) => {
     patient = user.id;
   } else {
     if (kind !== "message") throw new AppError("Family and doctor accounts can send a message here.", 400);
-    patient = await connectedPatient(user);
+    patient = await connectedPatient(user, req.body.patientId);
   }
 
   const attachment = readAttachment(req.body.attachment);
@@ -116,17 +123,20 @@ exports.create = asyncHandler(async (req, res) => {
 
 exports.file = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new AppError("File was not found.", 404);
-  let filter;
+  let message;
   if (req.user.role === "patient") {
-    filter = { _id: req.params.id, patient: req.user.id };
+    message = await CareMessage.findOne({ _id: req.params.id, patient: req.user.id }).select("+attachmentData");
   } else if (["family", "doctor"].includes(req.user.role)) {
-    const patient = await connectedPatient(req.user);
-    filter = { _id: req.params.id, patient, sender: req.user.id };
+    message = await CareMessage.findOne({
+      _id: req.params.id,
+      sender: req.user.id,
+      senderRole: req.user.role
+    }).select("+attachmentData");
+    if (message && !(await canSendToPatient(req.user, message.patient))) message = null;
   } else {
     throw new AppError("This account cannot access care files.", 403);
   }
 
-  const message = await CareMessage.findOne(filter).select("+attachmentData");
   if (!message || !message.attachmentData) throw new AppError("File was not found.", 404);
   res.set({
     "Content-Type": message.contentType,
@@ -140,32 +150,33 @@ exports.file = asyncHandler(async (req, res) => {
 // Patients can remove items from their inbox; connected senders can remove only their own sent note.
 exports.remove = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new AppError("Message was not found.", 404);
-  let filter;
   if (req.user.role === "patient") {
-    filter = {
+    const removed = await CareMessage.findOneAndDelete({
       _id: req.params.id,
       patient: req.user.id,
       $or: [
         { sender: req.user.id, senderRole: "patient", kind: "prescription" },
         { senderRole: { $in: ["family", "doctor"] }, kind: "message" }
       ]
-    };
-  } else if (["family", "doctor"].includes(req.user.role)) {
-    const patient = await connectedPatient(req.user);
-    filter = {
-      _id: req.params.id,
-      patient,
-      sender: req.user.id,
-      senderRole: req.user.role,
-      kind: "message"
-    };
-  } else {
-    throw new AppError("This account cannot delete care messages.", 403);
+    });
+    if (!removed) throw new AppError("Message was not found or cannot be removed from this account.", 404);
+    return res.json({ deleted: true, id: String(removed._id) });
   }
 
-  const removed = await CareMessage.findOneAndDelete(filter);
-  if (!removed) throw new AppError("Message was not found or cannot be removed from this account.", 404);
-  res.json({ deleted: true, id: String(removed._id) });
+  if (!["family", "doctor"].includes(req.user.role)) {
+    throw new AppError("This account cannot delete care messages.", 403);
+  }
+  const message = await CareMessage.findOne({
+    _id: req.params.id,
+    sender: req.user.id,
+    senderRole: req.user.role,
+    kind: "message"
+  });
+  if (!message || !(await canSendToPatient(req.user, message.patient))) {
+    throw new AppError("Message was not found or cannot be removed from this account.", 404);
+  }
+  await CareMessage.deleteOne({ _id: message._id, sender: req.user.id });
+  res.json({ deleted: true, id: String(message._id) });
 });
 
 // A connected family member or doctor can edit only their own message to this patient.
@@ -174,15 +185,16 @@ exports.updateSentMessage = asyncHandler(async (req, res) => {
     throw new AppError("Only a connected family member or doctor can edit a sent message.", 403);
   }
   if (!mongoose.isValidObjectId(req.params.id)) throw new AppError("Message was not found.", 404);
-  const patient = await connectedPatient(req.user);
   const message = await CareMessage.findOne({
     _id: req.params.id,
-    patient,
     sender: req.user.id,
     senderRole: req.user.role,
     kind: "message"
   });
-  if (!message) throw new AppError("Message was not found.", 404);
+  if (!message || !(await canSendToPatient(req.user, message.patient))) {
+    throw new AppError("Message was not found.", 404);
+  }
+  const patient = message.patient;
   if (req.body.removeAttachment !== undefined && typeof req.body.removeAttachment !== "boolean") {
     throw new AppError("Attachment removal choice is invalid.", 400);
   }

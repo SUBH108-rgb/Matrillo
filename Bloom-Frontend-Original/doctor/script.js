@@ -156,7 +156,7 @@ function showClinic(doctor) {
 }
 
 function showSharedDetails(shared) {
-  connectCard.hidden = true;
+  connectCard.hidden = false;
   patientCard.hidden = false;
   dashboardGrid.hidden = false;
   showProfile(shared);
@@ -167,16 +167,47 @@ function showSharedDetails(shared) {
   if (window.loadCareMessages) window.loadCareMessages();
 }
 
-async function loadDoctorView() {
+async function loadDoctorView(requestedPatientId) {
+  const picker = document.querySelector("#doctorPatientPicker");
+  const patientSelect = document.querySelector("#doctorPatientSelect");
   try {
-    const shared = await requestJson("/api/doctor/shared");
-    showSharedDetails(shared);
-  } catch {
+    const patients = await requestJson("/api/doctor/patients");
     connectCard.hidden = false;
+    picker.hidden = patients.length === 0;
+    patientSelect.replaceChildren();
+
+    if (!patients.length) {
+      patientCard.hidden = true;
+      dashboardGrid.hidden = true;
+      window.activeDoctorPatientId = "";
+      return;
+    }
+
+    patients.forEach(function (patient) {
+      const option = document.createElement("option");
+      option.value = patient.id;
+      option.textContent = patient.name;
+      patientSelect.append(option);
+    });
+
+    const previous = requestedPatientId || patientSelect.value;
+    const selected = patients.find((patient) => patient.id === previous) || patients[0];
+    patientSelect.value = selected.id;
+    window.activeDoctorPatientId = selected.id;
+    const shared = await requestJson("/api/doctor/shared?patientId=" + encodeURIComponent(selected.id));
+    showSharedDetails(shared);
+  } catch (error) {
+    connectCard.hidden = false;
+    picker.hidden = true;
     patientCard.hidden = true;
     dashboardGrid.hidden = true;
+    showConnectMessage(error.message || "Connected patient details could not be loaded.");
   }
 }
+
+window.getCarePatientId = function () {
+  return window.activeDoctorPatientId || "";
+};
 
 connectForm.addEventListener("submit", async function (event) {
   event.preventDefault();
@@ -238,7 +269,12 @@ document.querySelector("#doctorNoteForm").addEventListener("submit", async funct
   } catch (error) { savedNote.textContent = error.message; }
 });
 
-document.querySelector("#refreshDoctorView").addEventListener("click", loadDoctorView);
+document.querySelector("#refreshDoctorView").addEventListener("click", function () {
+  loadDoctorView(document.querySelector("#doctorPatientSelect").value);
+});
+document.querySelector("#doctorPatientSelect").addEventListener("change", function () {
+  loadDoctorView(this.value);
+});
 document.querySelector("#printDoctorView").addEventListener("click", function () { window.print(); });
 
 async function startDoctorPage() {
@@ -251,7 +287,7 @@ async function startDoctorPage() {
     await loadDoctorView();
     await loadDoctorNote();
     setInterval(function () {
-      if (!document.hidden && !dashboardGrid.hidden) loadDoctorView();
+      if (!document.hidden && !dashboardGrid.hidden) loadDoctorView(document.querySelector("#doctorPatientSelect").value);
     }, 30000);
   } catch (error) {
     window.location.replace("../login/index.html");

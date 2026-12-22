@@ -162,7 +162,9 @@
     if (!lists.length) return;
     let entries;
     try {
-      const response = await fetch("/api/care-messages", { credentials: "same-origin" });
+      const patientId = typeof window.getCarePatientId === "function" ? window.getCarePatientId() : "";
+      const query = patientId ? "?patientId=" + encodeURIComponent(patientId) : "";
+      const response = await fetch("/api/care-messages" + query, { credentials: "same-origin" });
       const result = await response.json().catch(() => []);
       if (!response.ok) throw new Error(result.error || "Messages could not be loaded.");
       entries = Array.isArray(result) ? result : [];
@@ -228,10 +230,11 @@
           });
           attachment = { fileName: file.name, contentType: file.type, data: String(dataUrl).split(",")[1] };
         }
+        const patientId = typeof window.getCarePatientId === "function" ? window.getCarePatientId() : "";
         const response = await fetch("/api/care-messages", {
           method: "POST", credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: form.dataset.kind, text, attachment })
+          body: JSON.stringify({ kind: form.dataset.kind, text, attachment, ...(patientId ? { patientId } : {}) })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Could not send.");

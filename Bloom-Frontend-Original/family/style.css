@@ -58,3 +58,5 @@ button:disabled{opacity:.65;cursor:wait}
 
 /* Keep the site clear of popup toast messages. */
 .toast,.toast.show{display:none!important}
+
+.connected-accounts{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfa}.connected-accounts h3{margin:0 0 8px;font-size:12px}.connected-account-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.connected-account-row strong{font-size:12px}.connection-remove-button{padding:7px 9px;border:1px solid #e0c2c0;border-radius:8px;background:#fff;color:#9c3f45;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.connection-remove-button:disabled{opacity:.6;cursor:wait}.connection-status{flex-basis:100%;color:var(--muted);font-size:10px}

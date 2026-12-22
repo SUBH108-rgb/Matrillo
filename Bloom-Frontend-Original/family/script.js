@@ -35,6 +35,58 @@ async function sendRequest(url, method, data) {
   return result;
 }
 
+async function loadConnectedAccounts(kind) {
+  const container = document.querySelector('[data-connection-kind="' + kind + '"] [data-connection-list]');
+  if (!container) return;
+  try {
+    const accounts = await sendRequest("/api/" + kind + "/connections", "GET");
+    container.replaceChildren();
+    if (!accounts.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = kind === "doctor" ? "No doctor account is connected." : "No family account is connected.";
+      container.append(empty);
+      return;
+    }
+
+    accounts.forEach(function (account) {
+      const row = document.createElement("div");
+      row.className = "connected-account-row";
+      const name = document.createElement("strong");
+      name.textContent = account.name;
+      const status = document.createElement("small");
+      status.className = "connection-status";
+      status.setAttribute("role", "status");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "connection-remove-button";
+      remove.textContent = "Remove connection";
+      remove.addEventListener("click", async function () {
+        const label = kind === "doctor" ? "doctor" : "family member";
+        if (!window.confirm("Disconnect " + account.name + " as your " + label + "? Their messages to you will also be deleted. Their account and other patient connections will stay.")) return;
+        remove.disabled = true;
+        status.textContent = "Removing connection…";
+        try {
+          await sendRequest("/api/" + kind + "/connections/" + encodeURIComponent(account.id), "DELETE");
+          await loadConnectedAccounts(kind);
+          showMessage("Connection and their messages removed.");
+        } catch (error) {
+          remove.disabled = false;
+          status.textContent = error.message;
+        }
+      });
+      row.append(name, remove, status);
+      container.append(row);
+    });
+  } catch (error) {
+    container.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = error.message;
+    container.append(message);
+  }
+}
+
 async function loadSavedPreferences() {
   try {
     const response = await fetch("/api/family/preferences", { credentials: "same-origin" });
@@ -305,13 +357,15 @@ document.querySelector("#refreshShared").addEventListener("click", checkFamilyCo
 document.querySelector("#revokeFamily").addEventListener("click", async function () {
   try {
     await sendRequest("/api/family/revoke", "POST");
-    showMessage("Family access revoked.");
+    await loadConnectedAccounts("family");
+    showMessage("Family access and their messages revoked.");
   } catch (error) { showMessage(error.message); }
 });
 document.querySelector("#revokeDoctor").addEventListener("click", async function () {
   try {
     await sendRequest("/api/doctor/revoke", "POST");
-    showMessage("Doctor access revoked.");
+    await loadConnectedAccounts("doctor");
+    showMessage("Doctor access and their messages revoked.");
   } catch (error) { showMessage(error.message); }
 });
 
@@ -328,6 +382,7 @@ async function startFamilyPage() {
       document.querySelector("#connectCard").hidden = true;
       document.querySelector("#patientLayout").hidden = false;
       await loadSavedPreferences();
+      await Promise.all([loadConnectedAccounts("family"), loadConnectedAccounts("doctor")]);
       return;
     }
 

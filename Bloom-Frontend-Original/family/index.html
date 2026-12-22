@@ -7,7 +7,9 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../bloom-shared.css">
   <link rel="stylesheet" href="../care-communication.css">
+  <link rel="stylesheet" href="../account-actions.css">
   <script src="../care-communication.js" defer></script>
+  <script src="../account-actions.js" defer></script>
   <script src="script.js" defer></script>
   <script src="../bloom-shared.js" defer></script>
 </head>
@@ -47,6 +49,10 @@
         <button class="save-button" id="saveFamilyPreferences" type="button">Save family choices</button>
         <button class="save-button secondary" id="createInvite" type="button">Create family invite code</button>
         <button class="save-button secondary" id="revokeFamily" type="button">Revoke family access</button>
+        <div class="connected-accounts" data-connection-kind="family">
+          <h3>Connected family accounts</h3>
+          <div data-connection-list><p class="muted">Loading connections…</p></div>
+        </div>
       </section>
 
       <section class="card preferences">
@@ -60,6 +66,10 @@
         <button class="save-button" id="saveDoctorPreferences" type="button">Save doctor choices</button>
         <button class="save-button secondary" id="createDoctorInvite" type="button">Create doctor invite code</button>
         <button class="save-button secondary" id="revokeDoctor" type="button">Revoke doctor access</button>
+        <div class="connected-accounts" data-connection-kind="doctor">
+          <h3>Connected doctor accounts</h3>
+          <div data-connection-list><p class="muted">Loading connections…</p></div>
+        </div>
       </section>
     </div>
     <p id="inviteResult" class="muted" aria-live="polite"></p>
@@ -86,6 +96,20 @@
       </div>
     </section>
 
+
+    <section class="card account-delete-card">
+      <p class="eyebrow">ACCOUNT</p>
+      <h2>Delete this account</h2>
+      <p class="muted">This permanently deletes your account, messages and files you sent, preferences, saved reminder sound and all patient connections from the app database. Signing out does not delete data.</p>
+      <form data-account-delete>
+        <label for="familyDeletePassword">Current password</label>
+        <input id="familyDeletePassword" data-delete-password type="password" autocomplete="current-password" required>
+        <label for="familyDeleteConfirm">Type DELETE to confirm</label>
+        <input id="familyDeleteConfirm" data-delete-confirmation type="text" autocomplete="off" required>
+        <button class="account-delete-button" type="submit">Delete account and data</button>
+        <p data-delete-status role="status" aria-live="polite"></p>
+      </form>
+    </section>
     <aside class="note">
       <strong>Sharing information</strong>
       <p>Invite codes expire after 24 hours. Share them only with someone you trust. Family and doctor access can be changed or revoked separately. Each sees only its selected information.</p>

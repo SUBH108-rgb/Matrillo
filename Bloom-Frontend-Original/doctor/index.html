@@ -7,7 +7,9 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../bloom-shared.css">
   <link rel="stylesheet" href="../care-communication.css">
+  <link rel="stylesheet" href="../account-actions.css">
   <script src="../care-communication.js" defer></script>
+  <script src="../account-actions.js" defer></script>
   <script src="script.js" defer></script>
   <script src="../bloom-shared.js" defer></script>
 </head>
@@ -28,7 +30,11 @@
     <section class="card doctor-connect" id="doctorConnectCard">
       <p class="eyebrow">PATIENT INVITE</p>
       <h2>Connect to a patient</h2>
-        <p class="muted">Enter the one-time code created by the patient. Only the details they selected will appear here.</p>
+        <p class="muted">Connect to each patient with their one-time code. Choose a connected patient to view only the details they shared.</p>
+      <div id="doctorPatientPicker" hidden>
+        <label for="doctorPatientSelect">Connected patients</label>
+        <select id="doctorPatientSelect" aria-label="Choose a connected patient"></select>
+      </div>
       <form id="doctorConnectForm">
         <label for="doctorInviteCode">16-character invite code</label>
         <input id="doctorInviteCode" maxlength="16" minlength="16" required autocomplete="off" placeholder="Enter patient’s code">
@@ -86,6 +92,20 @@
         <p id="savedDoctorNote" class="saved-note"></p>
       </section>
     </div>
+
+    <section class="card account-delete-card">
+      <p class="eyebrow">ACCOUNT</p>
+      <h2>Delete this account</h2>
+      <p class="muted">This permanently deletes your account, private notes, messages and files you sent, preferences, saved reminder sound and all patient connections from the app database. Signing out does not delete data.</p>
+      <form data-account-delete>
+        <label for="doctorDeletePassword">Current password</label>
+        <input id="doctorDeletePassword" data-delete-password type="password" autocomplete="current-password" required>
+        <label for="doctorDeleteConfirm">Type DELETE to confirm</label>
+        <input id="doctorDeleteConfirm" data-delete-confirmation type="text" autocomplete="off" required>
+        <button class="account-delete-button" type="submit">Delete account and data</button>
+        <p data-delete-status role="status" aria-live="polite"></p>
+      </form>
+    </section>
   </main>
 </body>
 </html>

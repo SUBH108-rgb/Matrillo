@@ -19,6 +19,10 @@ router.get("/doctor/shared", allowRoles("doctor"), controller.shared("doctor"));
 router.get("/family/preferences", allowRoles("patient"), controller.preferencesGet);
 router.post("/family/preferences", allowRoles("patient"), controller.preferencesSave);
 // POST revoke endpoints — disconnect only the chosen audience.
+router.get("/family/connections", allowRoles("patient"), controller.connections("family"));
+router.delete("/family/connections/:userId", allowRoles("patient"), controller.disconnect("family"));
+router.get("/doctor/connections", allowRoles("patient"), controller.connections("doctor"));
+router.delete("/doctor/connections/:userId", allowRoles("patient"), controller.disconnect("doctor"));
 router.post("/family/revoke", allowRoles("patient"), controller.revoke("family"));
 router.post("/doctor/revoke", allowRoles("patient"), controller.revoke("doctor"));
 

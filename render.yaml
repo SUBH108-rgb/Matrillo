@@ -1,10 +1,10 @@
-# Render deploys the website and API together from this project root.
+# Render deploys the website and API together.
 services:
   - type: web
     name: matrillo
     runtime: node
     plan: free
-    buildCommand: cd Backend-Production && npm ci && cd ../Bloom-Frontend-Original && npm ci && npm run build
+    buildCommand: cd Backend-Production && npm ci && cd ../Bloom-Frontend-Original && npm ci --include=dev && npm run build
     startCommand: cd Backend-Production && npm start
     envVars:
       - key: NODE_ENV

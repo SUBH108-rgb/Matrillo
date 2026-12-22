@@ -1,10 +1,10 @@
 # Matrillo Pregnancy Care
 
-Matrillo is a pregnancy-care web app with a plain HTML, CSS and JavaScript frontend and a Node.js/Express + MongoDB backend. The maintained application runs both parts from one HTTP server:
+Matrillo is a pregnancy-care website with a Vite-built HTML, CSS and JavaScript frontend and a Node.js/Express + MongoDB backend. The maintained application runs both parts from one HTTP server:
 
 - `Backend-Production` contains the Express API and starts the HTTP server.
-- `Bloom-Frontend-Original` contains the pages, styles and browser JavaScript.
-- `src/app.js` serves the frontend from the sibling folder and exposes the `/api` routes.
+- `Bloom-Frontend-Original` contains the source pages, styles, browser JavaScript and Vite configuration. Its production build is written to `dist/`.
+- `src/app.js` serves Vite output in production, editable source pages during local development, and exposes the `/api` routes.
 - MongoDB stores account profiles, date of birth, medicines and dose history, symptoms, pregnancy tests and reports, exercise plans, contacts, preferences, sharing links, prescriptions, messages and doctor notes.
 
 The app is a learning/portfolio project, not a certified medical system. It does not diagnose conditions or provide clinically approved medication advice.
@@ -96,7 +96,7 @@ Important backend files:
 
 ## Local setup on Windows PowerShell
 
-Use Node.js 20 or newer.
+Use Node.js 22.12 or newer, below 27. Vite 8 needs Node.js 20.19+ or 22.12+; the project uses a bounded Node range for Render.
 
 1. Open PowerShell and move to the project root.
 
@@ -245,7 +245,7 @@ The existing `render.yaml` creates one free Node.js web service named `matrillo`
 2. Create a MongoDB Atlas database and obtain its private connection string.
 3. In Render, choose **New → Blueprint** and connect the repository.
 4. Render reads `render.yaml` and uses:
-   - Build: `cd Backend-Production && npm install`
+   - Build: `cd Backend-Production && npm ci && cd ../Bloom-Frontend-Original && npm ci && npm run build`
    - Start: `cd Backend-Production && npm start`
    - Node runtime
    - Free plan
@@ -272,7 +272,7 @@ Free Render services may sleep after inactivity and can take time to wake. The f
 | Port 8000 is in use | Stop the other process or set `PORT` to another valid port. The included launcher currently expects port 8000. |
 | Frontend opens but API calls fail | Start `Backend-Production/server.js`; do not start the legacy `Bloom-Frontend-Original/Backend/server.js` for MongoDB data. |
 | `.env` or data is missing after moving the project | Keep both sibling folders together and copy `.env.example` inside `Backend-Production` to `.env`. |
-| Render build cannot find frontend | Keep `Bloom-Frontend-Original` beside `Backend-Production` and deploy the repository containing both folders. |
+| Render build cannot find frontend | Keep `Bloom-Frontend-Original` beside `Backend-Production`, deploy both folders, and confirm the Vite build command completed. |
 | Render build/deploy success but database errors remain | Add the correct Atlas URI to Render and allow Render or the internet to reach the Atlas cluster. |
 
 ## Important stored fields

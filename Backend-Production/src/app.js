@@ -1,5 +1,6 @@
 // Wire the API, security middleware and bundled website in one place.
 const express = require("express");
+const fs = require("fs");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
@@ -58,8 +59,12 @@ app.use("/api/pregnancy-exercises", pregnancyExerciseRoutes);
 // Send the bare server address to the welcome page without an inline script.
 app.get("/", (_req, res) => res.redirect(302, "/welcome/index.html"));
 
-// Serve the supplied static frontend from the sibling folder in the delivered ZIP.
-const frontendRoot = path.resolve(__dirname, "../../Bloom-Frontend-Original");
+// In production, serve Vite output. Local runs can use the editable source pages.
+const sourceFrontendRoot = path.resolve(__dirname, "../../Bloom-Frontend-Original");
+const builtFrontendRoot = path.join(sourceFrontendRoot, "dist");
+const frontendRoot = process.env.NODE_ENV === "production" && fs.existsSync(builtFrontendRoot)
+  ? builtFrontendRoot
+  : sourceFrontendRoot;
 app.use((req, res, next) => {
   // The backend folder is not public website content; block direct file requests.
   const privateFile = /^\/(?:Backend|auth\.js|server\.js|package(?:-lock)?\.json|README\.md)(?:\/|$)/i;

@@ -4,7 +4,7 @@ services:
     name: matrillo
     runtime: node
     plan: free
-    buildCommand: cd Backend-Production && npm install
+    buildCommand: cd Backend-Production && npm ci && cd ../Bloom-Frontend-Original && npm ci && npm run build
     startCommand: cd Backend-Production && npm start
     envVars:
       - key: NODE_ENV

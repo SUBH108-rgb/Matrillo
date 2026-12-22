@@ -9,7 +9,7 @@
     "dev": "nodemon server.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12 <27"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

@@ -1,6 +1,6 @@
 # Matrillo
 
-Matrillo is a college and hobby project for tracking pregnancy-related notes, medicines, tests and support sharing. It is a website built with plain HTML, CSS and JavaScript, Node.js/Express and MongoDB. One Express server serves both the website and its API.
+Matrillo is a college and hobby project for tracking pregnancy-related notes, medicines, tests and support sharing. It is a website built with Vite, vanilla HTML/CSS/JavaScript, Node.js/Express and MongoDB. Vite bundles the site pages and assets for production; one Express server serves the built website and its API.
 
 ## What is included
 
@@ -23,7 +23,7 @@ Medicine and exercise reminders run in the browser while the relevant page is op
 ## Project folders
 
 - Backend-Production/ — maintained Node.js/Express API, MongoDB models and server.
-- Bloom-Frontend-Original/ — maintained Matrillo website pages. This folder keeps its historical name.
+- Bloom-Frontend-Original/ — maintained Matrillo website source pages and Vite build setup. Production output is generated in its ignored dist/ folder. This folder keeps its historical name.
 - Bloom-Frontend-Original/Backend/ — old JSON-file demo backend. The Matrillo website uses Backend-Production.
 - render.yaml — Render Blueprint for the combined website and API service.
 
@@ -31,7 +31,7 @@ The main pages are in Bloom-Frontend-Original: Dashboard/, profile_setting/, Med
 
 ## Run locally
 
-Use Node.js 20 or later. Keep Backend-Production and Bloom-Frontend-Original beside each other.
+Use Node.js 22.12 or later, below 27. Keep Backend-Production and Bloom-Frontend-Original beside each other.
 
 1. Open PowerShell at the project root and install backend packages:
 
@@ -52,7 +52,7 @@ Use Node.js 20 or later. Keep Backend-Production and Bloom-Frontend-Original bes
 
        Invoke-RestMethod http://127.0.0.1:8000/api/health
 
-The backend guide contains detailed MongoDB Atlas, Twilio OTP and Render setup: [Backend-Production/README.md](Backend-Production/README.md). The frontend page map and behavior are in [Bloom-Frontend-Original/README.md](Bloom-Frontend-Original/README.md).
+To create the production frontend bundle locally, run `npm ci` then `npm run build` inside `Bloom-Frontend-Original`; the output is written to `Bloom-Frontend-Original/dist`. Render runs this build automatically. The backend guide contains detailed MongoDB Atlas, Twilio OTP and Render setup: [Backend-Production/README.md](Backend-Production/README.md). The frontend page map and behavior are in [Bloom-Frontend-Original/README.md](Bloom-Frontend-Original/README.md).
 
 ## Sharing and project scope
 

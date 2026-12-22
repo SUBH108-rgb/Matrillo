@@ -2,7 +2,7 @@
 
 This folder contains the Matrillo website pages, CSS, browser JavaScript and images. The maintained site runs from the Node.js server in the sibling Backend-Production folder. The server serves these pages and the API from the same origin.
 
-The frontend is plain HTML, CSS and JavaScript. It has no separate build step or frontend .env file.
+The frontend uses plain HTML, CSS and browser JavaScript, with Vite bundling all website pages and assets for production. The Express server serves source pages locally and the Vite `dist/` output in production. The frontend does not need an `.env` file.
 
 ## Pages
 
@@ -43,12 +43,13 @@ The patient chooses what to share with family and doctor separately and can remo
 - bloom-shared.css and bloom-shared.js provide common navigation and English/Hindi language controls.
 - care-communication.js and care-communication.css support prescription and message pages.
 - patient-inbox.js loads the separate patient message pages.
+- package.json and vite.config.js define the Vite build. Run npm run build to create the optimized pages and assets in the ignored dist/ folder.
 - Start Bloom.bat checks the backend setup and opens the local site.
 - Backend/ is the old JSON-file demo server; Backend-Production is the maintained MongoDB backend.
 
 ## Run locally on Windows
 
-Keep Backend-Production and Bloom-Frontend-Original beside each other. In PowerShell, from the repository root:
+Keep Backend-Production and Bloom-Frontend-Original beside each other. This project uses Node.js 22.12 or newer, below 27. In PowerShell, from the repository root:
 
     cd .\Backend-Production
     npm install
@@ -59,6 +60,15 @@ Set MONGO_URI and a private JWT_SECRET of at least 32 characters in Backend-Prod
     npm start
 
 Open http://127.0.0.1:8000/. The root page redirects to the welcome screen. For complete MongoDB, Twilio, environment and Render setup, see [the backend guide](../Backend-Production/README.md) and [the project overview](../README.md).
+
+## Build the deployment bundle
+
+From this folder, run:
+
+    npm ci
+    npm run build
+
+Vite creates the deployable pages and optimized assets under `dist/`. The Render Blueprint runs this command automatically before starting the Express server. The server uses the source pages during local development and serves `dist/` when `NODE_ENV=production`.
 
 ## Browser limits
 

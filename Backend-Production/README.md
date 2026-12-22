@@ -286,7 +286,7 @@ Free Render services may sleep after inactivity and can take time to wake. The f
 ## API route groups
 
 - GET /api/health — unauthenticated server health check
-- /api/auth — registration, login, logout, password reset and phone OTP
+- /api/auth — registration, login, logout, password reset and phone OTP; `DELETE /api/auth/account` requires the current password and the word `DELETE`, then permanently removes that account and its owned records/connections. Logout only clears the session and keeps all database data.
 - /api/profile — patient profile, pregnancy details and date of birth; age is calculated by the API
 - /api/medicines — patient medicine schedules, selected weekdays, dose history and stock
 - /api/symptoms — patient symptom entries
@@ -295,6 +295,6 @@ Free Render services may sleep after inactivity and can take time to wake. The f
 - /api/food-guidance — patient food-guide entries
 - /api/contacts — patient emergency, trusted-person and clinic contacts
 - /api/preferences — account language, reminder settings and the default reminder audio
-- /api/family/* — family invites, connection, approved shared data and patient sharing preferences
-- /api/doctor/* — doctor invites, connection, approved shared data and doctor-owned notes
-- /api/care-messages — patient prescriptions and messages exchanged with connected family or doctor accounts
+- /api/family/* — family invites, connection, approved shared data, patient sharing choices, and per-account connection removal
+- /api/doctor/* — doctor invites, connection, approved shared data, doctor-owned notes, and `GET /api/doctor/patients` for the doctor's connected patient list
+- /api/care-messages — patient prescriptions and messages exchanged with connected family or doctor accounts; doctors choose a patient with the `patientId` query/body field

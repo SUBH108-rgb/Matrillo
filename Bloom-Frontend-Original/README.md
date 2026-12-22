@@ -9,7 +9,7 @@ The frontend is plain HTML, CSS and JavaScript. It has no separate build step or
 - welcome/ — introduction and role choice
 - login/ — patient, family and doctor account forms
 - Dashboard/ — patient pregnancy overview and current medicine status
-- profile_setting/ — profile, date of birth, calculated age, language and reminder settings
+- profile_setting/ — profile, date of birth, calculated age, language and reminder settings; includes permanent account deletion
 - Medicine_schedule/ — medicine schedules, weekday choices, dose history, stock and reminder sounds
 - pregnancy_tests/ — patient test checklist, notes, status and report photos
 - exercise_dashboard/ — patient exercise plans with separate reminders
@@ -17,7 +17,7 @@ The frontend is plain HTML, CSS and JavaScript. It has no separate build step or
 - food_guide/ — patient food guidance entries
 - contacts/ — trusted-person and clinic contacts
 - family/ — patient sharing choices and invite codes for family or doctor
-- doctor/ — patient-shared doctor view and doctor-owned notes
+- doctor/ — patient-shared doctor view with a selectable list of connected patients, doctor-owned notes and account deletion
 - prescriptions/ — patient prescription uploads
 - family_messages/ — patient inbox for messages from connected family members
 - doctor_messages/ — patient inbox for messages from connected doctors
@@ -35,7 +35,7 @@ The exercise page stores each activity, duration, reminder time, on/off setting 
 
 Patients can add common or custom pregnancy tests, mark them planned or completed, enter dates and notes, and attach reports. Patients can upload prescriptions. Connected family members and doctors can send text or attachments; they can edit or remove their own sent messages. Patients can remove messages and prescriptions from their inbox.
 
-The patient chooses what to share with family and doctor separately. A family or doctor account must connect with a patient-created invite code. The project does not verify doctor qualifications.
+The patient chooses what to share with family and doctor separately and can remove individual connections. A doctor can connect to multiple patients and select one patient at a time. Deleting a connected family or doctor account removes its messages and links; deleting the patient account removes the patient-owned records. Signing out never deletes records. A family or doctor account must connect with a patient-created invite code. The project does not verify doctor qualifications.
 
 ## Shared files
 

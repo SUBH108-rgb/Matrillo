@@ -56,6 +56,6 @@ The backend guide contains detailed MongoDB Atlas, Twilio OTP and Render setup: 
 
 ## Sharing and project scope
 
-Family and doctor views only receive sections the patient has enabled for that audience. A family or doctor account must connect with a patient-created invite code. Doctor qualifications are not verified by this project.
+Family and doctor views only receive sections the patient has enabled for that audience. Patients can remove a specific connection, and a doctor can connect to and select multiple patients. Deleting an account removes that account’s owned records and links; signing out keeps data. A family or doctor account must connect with a patient-created invite code. Doctor qualifications are not verified by this project.
 
 Matrillo is a learning and portfolio website, not a certified clinical system. It does not diagnose conditions or provide clinician-approved treatment advice. Use a care professional's instructions for medicine and exercise choices.

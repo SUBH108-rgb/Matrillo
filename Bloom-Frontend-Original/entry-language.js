@@ -20,9 +20,12 @@ function translate() {
   while ((node = walker.nextNode())) {
     if (node.parentElement.closest("script,style,.entry-language")) continue;
     const value = node.nodeValue.trim();
-    const english = reverse[value] || value;
-    const target = language === "hi" ? labels[english] : english;
-    if (target && target !== value) node.nodeValue = node.nodeValue.replace(value, target);
+    const arrow = value.endsWith(" →") ? " →" : "";
+    const base = arrow ? value.slice(0, -arrow.length) : value;
+    const english = reverse[base] || base;
+    const translated = language === "hi" ? labels[english] : english;
+    const target = translated ? translated + arrow : value;
+    if (target !== value) node.nodeValue = node.nodeValue.replace(value, target);
   }
   document.documentElement.lang = language;
   buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(language === ["en","hi"][i])));

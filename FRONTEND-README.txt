@@ -1,6 +1,7 @@
-MATRILLO FRONTEND PACKAGE
-Contains only the Matrillo interface: HTML, CSS, browser JavaScript, images, and launcher.
+MATRILLO FRONTEND
 
-For the MongoDB app, extract this ZIP and the backend package into the same parent folder. Keep Bloom-Frontend-Original and Backend-Production side by side, then follow BACKEND-README.txt from the backend package.
+The maintained website is in Bloom-Frontend-Original. Its historical folder name remains unchanged. It includes the patient dashboard, profile and calculated age, weekday medicine schedules, pregnancy tests and reports, exercise reminders, symptoms, food guidance, contacts, family/doctor sharing, prescriptions and separate message pages.
 
-The website pages are inside `Bloom-Frontend-Original`: `prescriptions/`, `family_messages/`, and `doctor_messages/`. The old `care_messages/` URL redirects to the prescriptions page.
+Keep Bloom-Frontend-Original beside Backend-Production. Start the Node.js/MongoDB backend from Backend-Production; that server serves the website and its /api requests. Follow Backend-Production/README.md for local setup, MongoDB Atlas, Twilio OTP and Render deployment.
+
+The old care_messages/ address redirects to prescriptions/. Bloom-Frontend-Original/Backend is a legacy JSON-file demo, not the active backend.

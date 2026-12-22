@@ -1,79 +1,65 @@
-# Matrillo frontend
+# Matrillo website frontend
 
-This folder contains the maintained Matrillo interface: plain HTML, CSS and browser JavaScript, plus images and shared UI scripts. It is designed to run beside `Backend-Production`; the Express server serves this folder and sends API requests to relative `/api` URLs.
+This folder contains the Matrillo website pages, CSS, browser JavaScript and images. The maintained site runs from the Node.js server in the sibling Backend-Production folder. The server serves these pages and the API from the same origin.
 
-The frontend does not use React or a separate build step. No frontend `.env` file is needed for the normal setup.
+The frontend is plain HTML, CSS and JavaScript. It has no separate build step or frontend .env file.
 
 ## Pages
 
-- `welcome/` — role selection
-- `login/` — registration, sign-in and password reset
-- `Dashboard/` — pregnancy overview and recent records
-- `profile_setting/` — profile, language and reminder settings
-- `Medicine_schedule/` — medicine schedules and in-page reminders
-- `syptoms/` — symptom journal
-- `pregnancy_tests/` — patient-only pregnancy test checklist, report photos and notes
-- `food_guide/` — patient food-guide entries
-- `contacts/` — trusted-person and clinic contacts
-- `family/` — family sharing, sharing preferences and family/doctor invite flows
-- `doctor/` — doctor sharing, patient summary and private doctor notes
-- `prescriptions/` — patient prescription upload and saved prescription list
-- `family_messages/` — patient page for messages sent by a connected family member
-- `doctor_messages/` — patient page for messages sent by a connected doctor
-- `care_messages/` — compatibility redirect to `prescriptions/` for older links
+- welcome/ — introduction and role choice
+- login/ — patient, family and doctor account forms
+- Dashboard/ — patient pregnancy overview and current medicine status
+- profile_setting/ — profile, date of birth, calculated age, language and reminder settings
+- Medicine_schedule/ — medicine schedules, weekday choices, dose history, stock and reminder sounds
+- pregnancy_tests/ — patient test checklist, notes, status and report photos
+- exercise_dashboard/ — patient exercise plans with separate reminders
+- syptoms/ — symptom journal; folder spelling is as stored in the repository
+- food_guide/ — patient food guidance entries
+- contacts/ — trusted-person and clinic contacts
+- family/ — patient sharing choices and invite codes for family or doctor
+- doctor/ — patient-shared doctor view and doctor-owned notes
+- prescriptions/ — patient prescription uploads
+- family_messages/ — patient inbox for messages from connected family members
+- doctor_messages/ — patient inbox for messages from connected doctors
+- care_messages/ — old URL that redirects to prescriptions/
 
-These pages call the Express API under `/api`. The active session is stored in an HTTP-only cookie, so the backend must be running at the same origin for normal local and deployed use.
+These pages call the Express API under /api. The active session is stored in an HTTP-only cookie.
 
-## Folder and file purpose
+## What the pages do
 
-- `index.html` redirects to `welcome/index.html`.
-- `bloom-shared.css` and `bloom-shared.js` contain shared UI/styling behavior.
-- `care-communication.js` and `care-communication.css` support prescription and message pages; `patient-inbox.js` loads the patient inbox pages.
-- `pregnancy_tests/` lets patients track common or custom tests, add/edit their own names and notes, and attach report photos.
-- Each feature folder contains that page's HTML, CSS and JavaScript.
-- The startup batch file checks the backend setup, waits for `/api/health`, and opens the website at port 8000.
-- `Backend/` is a legacy JSON-file demo server. It is not the maintained MongoDB backend.
+Each medicine can have up to three reminder times and its own selected weekdays. A custom audio file can be assigned to each reminder time. Taken and skipped doses are recorded with the medicine schedule and affect stock counts.
 
-## Run on Windows
+If a reminder time has passed for the current date, it is skipped for that date instead of playing late. Later reminder times that day remain active. While an alarm is ringing, its Stop alarm button appears beside that medicine. Alarms run only while the Medicine schedule page is open and the browser allows audio.
 
-Keep this folder beside `Backend-Production`.
+The exercise page stores each activity, duration, reminder time, on/off setting and optional sound separately. Exercise reminders also run in the open browser page.
 
-```powershell
-cd "C:\Users\<your-user-name>\Downloads\Matrillo Project Files\Backend-Production"
-npm install
-Copy-Item .env.example .env
-```
+Patients can add common or custom pregnancy tests, mark them planned or completed, enter dates and notes, and attach reports. Patients can upload prescriptions. Connected family members and doctors can send text or attachments; they can edit or remove their own sent messages. Patients can remove messages and prescriptions from their inbox.
 
-Edit `Backend-Production\.env` and set:
+The patient chooses what to share with family and doctor separately. A family or doctor account must connect with a patient-created invite code. The project does not verify doctor qualifications.
 
-- `MONGO_URI` — required MongoDB or MongoDB Atlas connection string
-- `JWT_SECRET` — required private random value of at least 32 characters
-- `CLIENT_ORIGIN=http://127.0.0.1:8000` — recommended for local same-origin use
-- Twilio variables — only required for real SMS OTP delivery
-- `DEV_OTP_CODE` — optional fixed code for local OTP testing only
+## Shared files
 
-Then start it:
+- index.html redirects to welcome/index.html.
+- bloom-shared.css and bloom-shared.js provide common navigation and English/Hindi language controls.
+- care-communication.js and care-communication.css support prescription and message pages.
+- patient-inbox.js loads the separate patient message pages.
+- Start Bloom.bat checks the backend setup and opens the local site.
+- Backend/ is the old JSON-file demo server; Backend-Production is the maintained MongoDB backend.
 
-```powershell
-npm start
-```
+## Run locally on Windows
 
-Open `http://127.0.0.1:8000/`. The root redirects to the welcome page.
+Keep Backend-Production and Bloom-Frontend-Original beside each other. In PowerShell, from the repository root:
 
-Confirm the API from PowerShell:
+    cd .\Backend-Production
+    npm install
+    Copy-Item .env.example .env
 
-```powershell
-Invoke-RestMethod "http://127.0.0.1:8000/api/health"
-```
+Set MONGO_URI and a private JWT_SECRET of at least 32 characters in Backend-Production/.env, then run:
 
-After setup, run `Bloom-Frontend-Original/Start Bloom.bat` from File Explorer. It checks the backend, starts it when needed, and opens the website.
+    npm start
 
-Full MongoDB Atlas, Twilio OTP, environment-variable and deployment instructions are in [Backend-Production/README.md](../Backend-Production/README.md).
+Open http://127.0.0.1:8000/. The root page redirects to the welcome screen. For complete MongoDB, Twilio, environment and Render setup, see [the backend guide](../Backend-Production/README.md) and [the project overview](../README.md).
 
-## Browser behavior and limits
+## Browser limits
 
-- Medicine reminder checks and browser notifications run while the medicine page or browser tab is open.
-- Reminder audio can be saved to MongoDB after sign-in, subject to the backend's 8 MB limit.
-- Profiles and medicines can include image/photo data URLs. This project does not provide private object storage.
-- The frontend's call links open the device's dialer; the app does not place calls itself.
-- Use sample data until security, privacy and clinical requirements have been reviewed.
+Medicine and exercise alarms are checked in the open page. Closing the page or browser stops browser-based reminders; this project has no background push-notification service. Browser notifications need the user's browser permission. The default reminder sound is stored in the signed-in account; a separate custom sound is stored with each medicine reminder or exercise record. Profile and medicine photos are stored with app records; there is no separate private image-storage service. Contact call links open the device dialer, but the site does not place calls. Use sample data until security, privacy and clinical requirements have been reviewed.

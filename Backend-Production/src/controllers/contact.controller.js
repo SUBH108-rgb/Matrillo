@@ -40,7 +40,7 @@ exports.save = asyncHandler(async (req, res) => {
       },
       $setOnInsert: { patient: req.user.id, contact_type: type }
     },
-    { upsert: true, new: true, runValidators: true }
+    { upsert: true, returnDocument: "after", runValidators: true }
   );
 
   res.json({ saved: true });

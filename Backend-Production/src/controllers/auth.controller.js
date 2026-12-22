@@ -103,7 +103,7 @@ exports.registerVerifyCode = asyncHandler(async (req, res) => {
     await Profile.findOneAndUpdate(
       { patient: user.id },
       { $setOnInsert: { patient: user.id, name: user.name } },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true }
     );
   }
   await challenge.deleteOne();

@@ -53,7 +53,7 @@ exports.preferencesSave = asyncHandler(async (req, res) => {
   const saved = await Sharing.findOneAndUpdate(
     { patient: req.user.id },
     { $set: changes, $setOnInsert: { patient: req.user.id } },
-    { upsert: true, new: true, runValidators: true }
+    { upsert: true, returnDocument: "after", runValidators: true }
   ).lean();
   res.json({ saved: true, audience, preferences: normalizedChoices(saved, audience) });
 });

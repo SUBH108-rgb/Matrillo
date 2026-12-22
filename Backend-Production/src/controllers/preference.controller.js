@@ -11,7 +11,7 @@ exports.get = asyncHandler(async (req, res) => {
   const preference = await UserPreference.findOneAndUpdate(
     { user: req.user.id },
     { $setOnInsert: { user: req.user.id } },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
   ).lean();
   res.json({
     language: preference?.language || "en",
@@ -50,7 +50,7 @@ exports.update = asyncHandler(async (req, res) => {
   const preference = await UserPreference.findOneAndUpdate(
     { user: req.user.id },
     { $set: update, $setOnInsert: { user: req.user.id } },
-    { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true }
   );
   res.json({
     saved: true,
@@ -94,7 +94,7 @@ exports.saveSound = asyncHandler(async (req, res) => {
       $set: { fileName, contentType: match[1], data },
       $setOnInsert: { user: req.user.id }
     },
-    { upsert: true, new: true, runValidators: true }
+    { upsert: true, returnDocument: "after", runValidators: true }
   );
   res.json({ saved: true, file_name: fileName });
 });

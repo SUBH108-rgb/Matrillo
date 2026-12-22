@@ -45,7 +45,7 @@ exports.get = asyncHandler(async (req, res) => {
   const p = await Profile.findOneAndUpdate(
     { patient: req.user.id },
     { $setOnInsert: { patient: req.user.id, name: req.user.name } },
-    { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true }
   );
   const tracking = trackingFromDueDate(p.due_date);
   if (tracking.pregnancy_week && tracking.pregnancy_week !== p.pregnancy_week) {
@@ -98,7 +98,7 @@ exports.save = asyncHandler(async (req, res) => {
   const saved = await Profile.findOneAndUpdate(
     { patient: req.user.id },
     { $set: update, $setOnInsert: { patient: req.user.id, isActive: true } },
-    { upsert: true, new: true, runValidators: true }
+    { upsert: true, returnDocument: "after", runValidators: true }
   );
 
   res.json({

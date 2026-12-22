@@ -9,26 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../bloom-shared.css">
   <script type="module" src="script.js" defer></script>
+  <script type="module" src="../bloom-shared.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Main navigation">
-      <a class="brand" href="../Dashboard/index.html"><span class="brand-mark">✿</span><span>Matrillo<span class="brand-dot">.</span></span></a>
-      <p class="nav-caption" data-i18n="menu">MENU</p>
-      <nav class="side-nav">
-        <a class="nav-link active" href="../Dashboard/index.html"><span class="nav-icon">⌂</span><span data-i18n="dashboard">Dashboard</span></a>
-        <a class="nav-link" href="../Medicine_schedule/index.html"><span class="nav-icon">◷</span><span data-i18n="medicines">Medicine schedule</span></a>
-        <a class="nav-link" href="../syptoms/index.html"><span class="nav-icon">♡</span><span data-i18n="symptoms">Symptom journal</span></a>
-        <a class="nav-link" href="../food_guide/index.html"><span class="nav-icon">♧</span><span data-i18n="food">Food guide</span></a>        <a class="nav-link" href="../family/index.html"><span class="nav-icon">♧</span><span data-i18n="family">Family sharing</span></a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="sidebar-tip"><span class="tip-icon">☼</span><strong data-i18n="smallSteps">Small steps,</strong><span data-i18n="bigLove">big love.</span><p data-i18n="tipText">You are doing better than you think.</p></div>
-        <a class="nav-link" href="../profile_setting/index.html"><span class="nav-icon">⚙</span><span data-i18n="settings">Settings</span></a>
-      </div>
-    </aside>
-
-    <main class="main-area">
+<main class="main-area page">
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark">✿</span><strong>Matrillo<span class="brand-dot">.</span></strong></div>
         <div class="topbar-spacer"></div>
@@ -87,14 +74,7 @@
     </main>
   </div>
 
-  <nav class="mobile-nav" aria-label="Main navigation">
-    <a class="selected" href="../Dashboard/index.html"><b>⌂</b><span data-i18n="home">Home</span></a>
-    <a href="../Medicine_schedule/index.html"><b>◷</b><span data-i18n="medsShort">Meds</span></a>
-    <a href="../syptoms/index.html"><b>♡</b><span data-i18n="symptomsShort">Symptoms</span></a>
-    <a href="../food_guide/index.html"><b>♧</b><span data-i18n="foodShort">Food</span></a>
-    <a href="../contacts/index.html"><b>✚</b><span data-i18n="contactsShort">Contacts</span></a>
-  </nav>
-  <div class="message" id="messageBox" role="status" aria-live="polite"></div>
+<div class="message" id="messageBox" role="status" aria-live="polite"></div>
 
   <div class="modal-backdrop" id="symptomModal"><form class="modal" id="symptomForm"><div class="modal-title"><div><p class="eyebrow">MATRILLO JOURNAL</p><h2 data-i18n="logSymptom">Log a symptom</h2></div><button type="button" class="close-button" id="closeModal" aria-label="Close">×</button></div>
     <label for="symptomName" data-i18n="whatNotice">What did you notice?</label><select id="symptomName"><option>Lower back ache</option><option>Nausea</option><option>Headache</option><option>Heartburn</option><option>Swelling</option><option>Other</option></select>

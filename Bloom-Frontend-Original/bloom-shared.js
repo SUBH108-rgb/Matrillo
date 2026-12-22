@@ -177,7 +177,13 @@
     const foot = document.createElement("div"); foot.className = "bloom-sidebar-foot"; foot.innerHTML = "<strong>A gentle reminder</strong>Keep your care team informed. Your entries are personal tracking notes, not a diagnosis.";
     side.append(brand,label,links,foot); document.body.append(side);
     const topbar = main.querySelector(".topbar");
-    if (topbar) {
+    const existingLanguageToggle = topbar && topbar.querySelector(".language-toggle");
+    if (existingLanguageToggle) {
+      existingLanguageToggle.querySelectorAll("[data-language]").forEach(button => {
+        button.addEventListener("click", () => applyLanguage(button.dataset.language));
+      });
+    }
+    if (topbar && !existingLanguageToggle) {
       const toggle = document.createElement("div"); toggle.className = "bloom-language"; toggle.setAttribute("aria-label","Choose language");
       ["en","hi"].forEach(lang => { const b=document.createElement("button"); b.type="button"; b.dataset.lang=lang; b.textContent=lang==="en"?"EN":"हिं"; b.addEventListener("click",()=>saveLanguage(lang)); toggle.append(b); });
       languageStatus = document.createElement("span"); languageStatus.className = "bloom-language-status"; languageStatus.setAttribute("role", "status"); languageStatus.setAttribute("aria-live", "polite");
@@ -201,6 +207,8 @@
       if (role !== "patient") document.querySelectorAll('a[data-bloom-nav-label="tests"]').forEach(link => link.hidden = true);
       if (role !== "patient") document.querySelectorAll('a[data-bloom-nav-label="exercise"]').forEach(link => link.hidden = true);
     }).catch(() => {});
+    // Dashboard already saves and loads its language preference.
+    if (existingLanguageToggle) return;
     fetch("/api/preferences", { credentials: "same-origin" }).then(response => response.ok ? response.json() : null).then(result => {
       if (!result) return;
       if (languageChoiceMade) return;

@@ -13,6 +13,7 @@ let alarmAudio;
 let alarmInterval;
 let savedSongUrl = "";
 let activeReminderAudio = null;
+let activeReminderMedicineId = null;
 let doseSoundPreview = null;
 let doseSoundPreviewUrl = "";
 let selectedDoseSounds = {};
@@ -129,6 +130,7 @@ function stopDoseSoundPreview() {
 function stopAlarmSound() {
   window.clearInterval(alarmInterval);
   alarmInterval = null;
+  activeReminderMedicineId = null;
   if (activeReminderAudio) {
     activeReminderAudio.pause();
     activeReminderAudio.currentTime = 0;
@@ -143,6 +145,7 @@ function stopAlarmSound() {
 
 function startAlarmSound(medicine, time) {
   stopAlarmSound();
+  activeReminderMedicineId = getMedicineId(medicine) ? String(getMedicineId(medicine)) : null;
   const customSound = (medicine.dose_sounds || []).find(function (sound) {
     return sound.dose_time === time && sound.data_url;
   });
@@ -415,6 +418,21 @@ function displayMedicines() {
     info.className = "medicine-info";
     const name = document.createElement("h3");
     name.textContent = medicine.name;
+    const nameRow = document.createElement("div");
+    nameRow.className = "medicine-title-row";
+    nameRow.append(name);
+    if (activeReminderMedicineId && activeReminderMedicineId === String(getMedicineId(medicine))) {
+      const stopButton = document.createElement("button");
+      stopButton.type = "button";
+      stopButton.className = "inline-stop-alarm";
+      stopButton.textContent = localStorage.getItem("bloom-language") === "hi" ? "अलार्म बंद करें" : "Stop alarm";
+      stopButton.setAttribute("aria-label", stopButton.textContent);
+      stopButton.addEventListener("click", function () {
+        stopAlarmSound();
+        displayMedicines();
+      });
+      nameRow.append(stopButton);
+    }
     const dose = document.createElement("p");
     dose.textContent = medicine.dose;
     const stock = document.createElement("p");
@@ -423,7 +441,7 @@ function displayMedicines() {
     const days = document.createElement("p");
     days.className = "stock-line";
     days.textContent = (localStorage.getItem("bloom-language") === "hi" ? "दिन: " : "Days: ") + describeMedicineDays(medicine);
-    info.append(name, dose, stock, days);
+    info.append(nameRow, dose, stock, days);
     if (medicine.note) {
       const note = document.createElement("p");
       note.textContent = medicine.note;
@@ -697,6 +715,7 @@ function showDueReminder(medicine, time) {
   else photo.classList.add("hidden");
   alertCard.classList.remove("hidden");
   startAlarmSound(medicine, time);
+  displayMedicines();
   if ("Notification" in window && Notification.permission === "granted") {
     new Notification("Matrillo medicine reminder", { body: medicine.name + " · " + showTime(time), icon: medicine.photo_data || undefined });
   }
@@ -710,8 +729,13 @@ function checkReminders() {
     getTimes(medicine).forEach(function (time) {
       if (getDoseStatus(medicine, time)) return;
       const [hour, minute] = time.split(":").map(Number);
-      if (currentMinutes < hour * 60 + minute) return;
+      const reminderMinutes = hour * 60 + minute;
       const key = "bloom-dose-reminder-" + getMedicineId(medicine) + "-" + time + "-" + todayKey();
+      if (currentMinutes > reminderMinutes) {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, "expired");
+        return;
+      }
+      if (currentMinutes < reminderMinutes) return;
       if (!localStorage.getItem(key)) {
         localStorage.setItem(key, "shown");
         showDueReminder(medicine, time);
@@ -788,10 +812,10 @@ document.querySelector("#resetSong").addEventListener("click", async function ()
     showMessage("Default tone wapas select ho gaya.");
   } catch (error) { showMessage(error.message || "Sound setting reset nahi hui."); }
 });
-document.querySelector("#stopAlarm").addEventListener("click", stopAlarmSound);
 document.querySelector("#closeAlert").addEventListener("click", function () {
   stopAlarmSound();
   document.querySelector("#dueAlert").classList.add("hidden");
+  displayMedicines();
 });
 document.querySelector("#todayLabel").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 createTimePickers();

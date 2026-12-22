@@ -108,5 +108,9 @@ body{background:radial-gradient(ellipse at 8% 0,#f9e8e3 0,transparent 32%),radia
 .time-slot-content{display:grid;gap:8px;min-width:0}.dose-sound-control{padding-top:8px;border-top:1px solid #e9ede6}.dose-sound-control label{margin:0 0 5px;color:#41554b;font-size:11px}.dose-sound-control input[type="file"]{padding:7px;font-size:11px}.dose-sound-control .field-help{margin:4px 0}.dose-sound-actions{display:flex;gap:12px}.dose-sound-actions .text-button{padding:2px 0;font-size:11px}
 
 
+.medicine-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.inline-stop-alarm{flex:0 0 auto;padding:6px 9px;border:1px solid #ead3cd;border-radius:8px;background:#fff4f0;color:#93524c;font-size:11px;font-weight:700;white-space:nowrap}
+.inline-stop-alarm:hover{background:#fbe6df}
+
 /* Keep the site clear of popup toast messages. */
 .toast,.toast.show{display:none!important}

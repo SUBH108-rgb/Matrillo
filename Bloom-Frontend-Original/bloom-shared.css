@@ -37,3 +37,12 @@ input,select,textarea{border-color:#e9dff0!important;border-radius:10px!importan
   .bloom-mobile-more summary span:first-child { font-size: 18px; line-height: 1.2; }
   .bloom-mobile-more-links a { min-height: 42px; }
 }
+
+@media (max-width:760px) {
+  .page, .page > *, .page .topbar > * { min-width: 0; }
+  .page .topbar { flex-wrap: wrap; justify-content: flex-start; gap: 10px; }
+  .page .topbar .bloom-language { margin-left: auto; }
+  .page .topbar .back-link { white-space: normal; }
+  .page .summary-card, .page .panel, .page .alarm-panel { max-width: 100%; }
+  .page input, .page select, .page textarea { max-width: 100%; }
+}

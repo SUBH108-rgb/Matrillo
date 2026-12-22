@@ -45,3 +45,7 @@ h1 em{color:var(--green);font-family:Georgia,serif;font-weight:400}
 
 /* Keep the site clear of popup toast messages. */
 .toast,.toast.show{display:none!important}
+
+.entry-language { display:flex; gap:4px; align-items:center; }
+.entry-language button { border:1px solid #d8e1da; border-radius:9px; padding:7px 10px; background:white; color:#315c4d; font:600 12px Arial,sans-serif; cursor:pointer; }
+.entry-language button[aria-pressed=true] { background:#315c4d; color:white; }

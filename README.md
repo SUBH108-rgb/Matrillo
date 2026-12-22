@@ -16,6 +16,10 @@ Matrillo is a college and hobby project for tracking pregnancy-related notes, me
 - Patient prescription uploads and separate inboxes for messages from connected family and doctor accounts. Senders can edit or remove their own messages.
 - Private notes owned by a doctor account.
 
+## Navigation and language
+
+The welcome page lets visitors choose Patient, Family member or Doctor. Welcome and sign-in pages offer English and Hindi. On smaller screens, use More to open tests, exercise, sharing, prescriptions, messages and settings. Available links depend on the account role.
+
 ## Reminders
 
 Medicine and exercise reminders run in the browser while the relevant page is open. The server does not send background push reminders. Browser notifications need permission, and audio playback depends on the browser and device settings. A past due time does not play late when the page is opened or saved later that day.

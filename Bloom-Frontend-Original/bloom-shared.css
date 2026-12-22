@@ -16,3 +16,14 @@ input,select,textarea{border-color:#e9dff0!important;border-radius:10px!importan
 
 /* Keep the site clear of popup toast messages. */
 .toast,.toast.show{display:none!important}
+
+/* Keep every menu destination reachable on smaller screens. */
+.bloom-side-links { overflow-y: auto; min-height: 0; }
+.bloom-sidebar { gap: 16px; }
+.bloom-sidebar [hidden], .bloom-mobile-nav [hidden] { display: none !important; }
+.bloom-mobile-more { position: relative; flex: 1; min-width: 0; text-align: center; }
+.bloom-mobile-more summary { cursor: pointer; list-style: none; font-size: 11px; font-weight: 700; padding: 6px 0; color: #65447d; }
+.bloom-mobile-more summary::-webkit-details-marker { display: none; }
+.bloom-mobile-more-links { position: absolute; bottom: calc(100% + 12px); right: 0; width: min(250px, 80vw); max-height: 55vh; overflow-y: auto; padding: 10px; background: white; border: 1px solid #eadcf3; border-radius: 14px; box-shadow: 0 8px 25px #4b2c5d25; text-align: left; }
+.bloom-mobile-more-links a { display: flex !important; align-items: center; gap: 10px; padding: 10px; font-size: 13px; }
+.bloom-mobile-more-links a[hidden] { display: none !important; }

@@ -142,11 +142,17 @@
     .forgot-panel[hidden],
     #signupOtpField[hidden],
     #phoneField[hidden] { display: none; }
-  </style>
+
+.entry-language { display:flex; gap:4px; align-items:center; }
+.entry-language button { border:1px solid #d8e1da; border-radius:9px; padding:7px 10px; background:white; color:#315c4d; font:600 12px Arial,sans-serif; cursor:pointer; }
+.entry-language button[aria-pressed=true] { background:#315c4d; color:white; }
+</style>
+  <script type="module" src="../entry-language.js"></script>
 </head>
 
 <body>
   <main class="card">
+    <div class="entry-language" aria-label="Choose language"></div>
     <a class="brand" href="../welcome/index.html">✿ Matrillo</a>
 
     <p class="eyebrow">MATRILLO ACCOUNT</p>

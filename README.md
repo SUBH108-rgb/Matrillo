@@ -18,7 +18,7 @@ Matrillo is a college and hobby project for tracking pregnancy-related notes, me
 
 ## Navigation and language
 
-The welcome page lets visitors choose Patient, Family member or Doctor. Welcome and sign-in pages offer English and Hindi. On smaller screens, use More to open tests, exercise, sharing, prescriptions, messages and settings. Available links depend on the account role.
+The welcome page lets visitors choose Patient, Family member or Doctor. Welcome and sign-in pages offer English and Hindi. On smaller screens, the bottom bar shows Dashboard, Medicine schedule and Symptom journal. Use More for tests, exercise, food, contacts, sharing, prescriptions, messages and settings. Available links depend on the account role.
 
 ## Reminders
 

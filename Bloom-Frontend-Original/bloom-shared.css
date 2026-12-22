@@ -27,3 +27,13 @@ input,select,textarea{border-color:#e9dff0!important;border-radius:10px!importan
 .bloom-mobile-more-links { position: absolute; bottom: calc(100% + 12px); right: 0; width: min(250px, 80vw); max-height: 55vh; overflow-y: auto; padding: 10px; background: white; border: 1px solid #eadcf3; border-radius: 14px; box-shadow: 0 8px 25px #4b2c5d25; text-align: left; }
 .bloom-mobile-more-links a { display: flex !important; align-items: center; gap: 10px; padding: 10px; font-size: 13px; }
 .bloom-mobile-more-links a[hidden] { display: none !important; }
+
+@media (max-width:760px) {
+  .bloom-mobile-nav { gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); align-items: center; }
+  .bloom-mobile-nav > a, .bloom-mobile-more { flex: 1; min-width: 0; }
+  .bloom-mobile-nav > a, .bloom-mobile-more summary { min-height: 44px; justify-content: center; align-content: center; }
+  .bloom-mobile-nav > a { gap: 3px; font-size: 11px; text-align: center; line-height: 1.25; }
+  .bloom-mobile-more summary { display: grid; gap: 3px; font-size: 11px; line-height: 1.25; }
+  .bloom-mobile-more summary span:first-child { font-size: 18px; line-height: 1.2; }
+  .bloom-mobile-more-links a { min-height: 42px; }
+}

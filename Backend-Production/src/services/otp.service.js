@@ -12,7 +12,8 @@ exports.normalizePhone = (value) => {
   const raw = String(value || "").trim();
   const digits = raw.replace(/\D/g, "");
 
-  if (/^[6-9]\d{9}$/.test(digits)) return `+91${digits}`; if (/^91[6-9]\d{9}$/.test(digits)) return `+${digits}`;
+  if (/^[6-9]\d{9}$/.test(digits)) return `+91${digits}`;
+  if (/^91[6-9]\d{9}$/.test(digits)) return `+${digits}`;
 
   const international = raw.replace(/[\s()-]/g, "");
   return /^\+[1-9]\d{7,14}$/.test(international) ? international : "";
@@ -30,7 +31,18 @@ function twilioSettings() {
 
 function twilioAuthorization(accountSid, authToken) {
   // Twilio accepts these credentials through HTTP Basic authentication.
-  return `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString("base64")}`; }  // Ask Twilio Verify to send an SMS code to this phone. exports.sendOtp = async (phone) => { // A fixed test code lets signup and database saves be checked without SMS. const testCode = localTestCode(); if (testCode) return { testCode };  const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID } = twilioSettings(); const response = await fetch( `https://verify.twilio.com/v2/Services/${TWILIO_VERIFY_SERVICE_SID}/Verifications`,
+  return `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString("base64")}`;
+}
+
+// Ask Twilio Verify to send an SMS code to this phone.
+exports.sendOtp = async (phone) => {
+  // A fixed test code lets signup and database saves be checked without SMS.
+  const testCode = localTestCode();
+  if (testCode) return { testCode };
+
+  const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID } = twilioSettings();
+  const response = await fetch(
+    `https://verify.twilio.com/v2/Services/${TWILIO_VERIFY_SERVICE_SID}/Verifications`,
     {
       method: "POST",
       headers: {
@@ -54,4 +66,17 @@ exports.verifyOtp = async (phone, code) => {
 
   const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID } = twilioSettings();
   const response = await fetch(
-    `
+    `https://verify.twilio.com/v2/Services/${TWILIO_VERIFY_SERVICE_SID}/VerificationCheck`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: twilioAuthorization(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN),
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: new URLSearchParams({ To: phone, Code: String(code || "") })
+    }
+  );
+
+  const result = await response.json().catch(() => ({}));
+  return response.ok && result.status === "approved";
+};
